@@ -18,7 +18,7 @@ jobs:
       - name: Download snapshot
         run: |
           set -euo pipefail
-          curl -L --fail --retry 3 -o /tmp/mw.zip "https://files.catbox.moe/32n7h4.zip"
+          curl -L --fail --retry 3 -o /tmp/mw.zip "https://files.catbox.moe/99l7tw.zip"
           mkdir -p /tmp/mw
           unzip -q /tmp/mw.zip -d /tmp/mw
 
@@ -32,6 +32,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to import"
           else
-            git commit -m "Import MaximWorld Browser 1.0.0"
+            git commit -m "Update MaximWorld Browser source"
             git push
           fi
