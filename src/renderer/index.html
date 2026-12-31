@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>MaximWorld Browser</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="chrome.css">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="ai.css">
+  <link rel="stylesheet" href="overlays.css">
+</head>
+<body class="theme-newyear-dark">
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- SVG-спрайт иконок интерфейса -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.35 5.65"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.9.85-4.25 4.15 1 5.85L12 17l-5.25 2.75 1-5.85L3.5 9.75l5.9-.85z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.9-7 9.5-4.1-1.6-7-5.1-7-9.5V6z"/><path d="M9 12l2.1 2.1L15.2 10"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.7" r=".7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2.5l1.9 6.1 6.1 1.9-6.1 1.9L12 18.5l-1.9-6.1L4 10.5l6.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><rect x="8" y="4.5" width="11.5" height="11.5" rx="1.5"/><path d="M5 8v10.5A1.5 1.5 0 006.5 20H17"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.2-4 4-5.8 7.5-5.8s6.3 1.8 7.5 5.8"/></symbol>
+    <symbol id="i-services" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4h11v16.5L12 16.8l-5.5 3.7z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 107.5-7.5c-2.6 0-4.8 1.3-6.2 3.2"/><path d="M5.5 4v4h4"/><path d="M12 8v4.5l3 1.8"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18"/></symbol>
+    <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1.2-4.2L16.4 4.6a1.7 1.7 0 012.4 0l.6.6a1.7 1.7 0 010 2.4L8.2 18.8z"/><path d="M14.8 6.2l3 3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7"/><path d="M10 11v5.5M14 11v5.5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-9 9"/><path d="M10.5 5.5H6.5A1.5 1.5 0 005 7v10.5A1.5 1.5 0 006.5 19H17a1.5 1.5 0 001.5-1.5v-4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A1.5 1.5 0 015 6h4.3l2 2.2H19a1.5 1.5 0 011.5 1.5v8.3A1.5 1.5 0 0119 19.5H5a1.5 1.5 0 01-1.5-1.5z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-7-5 15-3.6-6.2z"/><path d="M11.4 13.8L20 5"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8"/><path d="M9.6 4.3L12 6.5l2.4-2.2M9.6 19.7L12 17.5l2.4 2.2M5.2 9.9l.4-3.1-3-.9M18.8 14.1l-.4 3.1 3 .9M5.2 14.1l.4 3.1-3 .9M18.8 9.9l-.4-3.1 3-.9"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.6 2.4 4 5.5 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.5-4-9s1.4-6.6 4-9z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3.8L21 19.5H3z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.6" r=".7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.4 4.4L19 7.3"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  </svg>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Верхняя панель: гирлянда, вкладки, аккаунт, кнопки окна -->
+    <header class="titlebar" id="titlebar">
+      <svg class="garland" id="garland" aria-hidden="true"></svg>
+      <div class="tb-brand">
+        <button class="brand-btn" id="btn-brand" title="MaximWorld Browser — новая вкладка">
+          <img src="../../assets/icons/icon-32.png" alt="" draggable="false">
+          <span class="brand-word">MaximWorld</span>
+        </button>
+      </div>
+      <div class="tabs-region">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Вкладки"></div>
+        <button class="new-tab-btn" id="btn-new-tab" title="Новая вкладка (Ctrl+T)" aria-label="Новая вкладка">
+          <svg class="icon"><use href="#i-plus"></use></svg>
+        </button>
+      </div>
+      <div class="tb-actions">
+        <span class="incognito-pill" id="incognito-pill" hidden>
+          <svg class="icon"><use href="#i-user"></use></svg><span>Инкогнито</span>
+        </span>
+        <button class="tb-btn" id="btn-rail-downloads" title="Загрузки (Ctrl+J)" aria-label="Загрузки">
+          <svg class="icon"><use href="#i-download"></use></svg>
+          <span class="badge" id="download-badge" hidden></span>
+        </button>
+        <button class="account-btn" id="btn-account" title="Аккаунт" aria-label="Аккаунт">
+          <span class="account-avatar" id="account-avatar"><svg class="icon"><use href="#i-user"></use></svg></span>
+          <span class="account-dot" id="account-dot"></span>
+        </button>
+        <div class="win-controls">
+          <button class="win-btn" id="btn-min" title="Свернуть" aria-label="Свернуть"><svg class="icon"><use href="#i-minus"></use></svg></button>
+          <button class="win-btn" id="btn-max" title="Развернуть" aria-label="Развернуть"><svg class="icon"><use href="#i-maximize"></use></svg></button>
+          <button class="win-btn win-close" id="btn-close" title="Закрыть" aria-label="Закрыть"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Левая панель быстрых закладок -->
+      <aside class="rail" id="rail" aria-label="Боковая панель">
+        <div class="rail-quick" id="rail-quick"></div>
+        <div class="rail-sep"></div>
+        <nav class="rail-nav">
+          <button class="rail-btn" id="btn-services" data-tip="Сервисы" aria-label="Сервисы"><svg class="icon"><use href="#i-services"></use></svg></button>
+          <button class="rail-btn" data-internal="bookmarks" data-tip="Закладки" aria-label="Закладки"><svg class="icon"><use href="#i-bookmark"></use></svg></button>
+          <button class="rail-btn" data-internal="history" data-tip="История" aria-label="История"><svg class="icon"><use href="#i-history"></use></svg></button>
+          <button class="rail-btn" data-internal="downloads" data-tip="Загрузки" aria-label="Загрузки"><svg class="icon"><use href="#i-download"></use></svg></button>
+        </nav>
+        <div class="rail-bottom">
+          <button class="rail-btn" data-internal="settings" data-tip="Настройки" aria-label="Настройки"><svg class="icon"><use href="#i-settings"></use></svg></button>
+          <button class="rail-btn" data-internal="about" data-tip="О программе" aria-label="О программе"><svg class="icon"><use href="#i-about"></use></svg></button>
+        </div>
+      </aside>
+
+      <!-- Панель «Сервисы» -->
+      <aside class="services-panel" id="services-panel" aria-label="Сервисы" aria-hidden="true">
+        <div class="side-panel-inner">
+          <header class="panel-head">
+            <div><span class="eyebrow">MaximWorld</span><h2>Сервисы</h2></div>
+            <button class="icon-btn" id="btn-services-close" title="Закрыть" aria-label="Закрыть сервисы"><svg class="icon"><use href="#i-close"></use></svg></button>
+          </header>
+          <div class="services-scroll">
+            <section class="svc-card">
+              <div class="svc-title"><span class="svc-ico note-ico">✎</span><h3>Заметки</h3><span class="svc-hint" id="notes-status">Сохраняются автоматически</span></div>
+              <textarea id="notes-text" class="notes-area" placeholder="Мысли, списки подарков, планы на каникулы…" spellcheck="true"></textarea>
+            </section>
+
+            <section class="svc-card">
+              <div class="svc-title"><span class="svc-ico weather-ico">☁</span><h3>Погода</h3><span class="svc-hint">Open-Meteo</span></div>
+              <form class="weather-form" id="weather-form">
+                <input id="weather-city" type="text" placeholder="Город" autocomplete="off" maxlength="80">
+                <button type="submit" class="btn-primary btn-small">Узнать</button>
+              </form>
+              <div class="weather-body" id="weather-body">
+                <div class="weather-empty">Введите город, чтобы узнать погоду и решить, брать ли шарф.</div>
+              </div>
+            </section>
+
+            <section class="svc-card game-card">
+              <div class="svc-title"><span class="svc-ico game-ico">❄</span><h3>Снежный тир</h3><span class="svc-hint">30 секунд</span></div>
+              <div class="game-hud"><span>Счёт: <b id="game-score">0</b></span><span>Время: <b id="game-time">30</b> с</span></div>
+              <div class="game-stage">
+                <canvas id="game-canvas" width="540" height="360" aria-label="Мини-игра «Снежный тир»"></canvas>
+                <div class="game-overlay" id="game-overlay">
+                  <button class="btn-primary" id="game-start">Играть</button>
+                  <span id="game-tip">Кликайте по снежинкам и набирайте очки</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Центральная колонка: адресная строка и содержимое -->
+      <main class="main-col">
+        <div class="toolbar" id="toolbar">
+          <div class="nav-group">
+            <button class="tool-btn" id="btn-back" title="Назад (Alt+←)" aria-label="Назад" disabled><svg class="icon"><use href="#i-back"></use></svg></button>
+            <button class="tool-btn" id="btn-forward" title="Вперёд (Alt+→)" aria-label="Вперёд" disabled><svg class="icon"><use href="#i-forward"></use></svg></button>
+            <button class="tool-btn" id="btn-reload" title="Обновить (Ctrl+R)" aria-label="Обновить"><svg class="icon" id="reload-icon"><use href="#i-reload"></use></svg></button>
+            <button class="tool-btn" id="btn-home" title="Домашняя страница" aria-label="Домашняя страница"><svg class="icon"><use href="#i-home"></use></svg></button>
+          </div>
+
+          <div class="omnibox-wrap" id="omnibox-wrap">
+            <div class="omnibox" id="omnibox">
+              <span class="omni-lead" id="omni-lead"><svg class="icon"><use href="#i-search"></use></svg></span>
+              <input id="omnibox-input" type="text" placeholder="Введите запрос или адрес сайта" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Адресная строка" aria-expanded="false" role="combobox">
+              <button class="omni-star" id="btn-omni-star" title="Добавить в закладки (Ctrl+D)" aria-label="Добавить в закладки"><svg class="icon"><use href="#i-star"></use></svg></button>
+            </div>
+            <div class="omni-dropdown" id="omni-dropdown" role="listbox" hidden></div>
+          </div>
+
+          <div class="toolbar-right">
+            <button class="alice-btn" id="btn-ai" title="Алиса Max (Ctrl+Shift+A)"><span class="alice-star">✦</span><span class="alice-label">Алиса Max</span></button>
+            <button class="tool-btn" id="btn-menu" title="Меню браузера" aria-label="Меню браузера"><svg class="icon"><use href="#i-dots"></use></svg></button>
+          </div>
+        </div>
+
+        <section class="content-host" id="content-host" aria-label="Содержимое вкладки">
+          <div class="view-underlay" id="view-underlay"><div class="underlay-inner" id="underlay-inner"></div></div>
+          <div class="internal-root" id="internal-root" hidden>
+
+            <!-- ДОМАШНЯЯ СТРАНИЦА -->
+            <section class="internal-page page-home" data-page="home" id="page-home">
+              <div class="home-snow-glow" aria-hidden="true"></div>
+              <div class="home-inner">
+                <div class="home-hero">
+                  <div class="home-brand">
+                    <img class="home-logo" src="../../assets/icons/icon-128.png" alt="Логотип MaximWorld" draggable="false">
+                    <div>
+                      <div class="home-wordmark">MAXIMWORLD</div>
+                      <div class="home-tagline">Браузер, в котором всегда Новый год</div>
+                    </div>
+                  </div>
+                  <h1 class="home-greeting" id="home-greeting">Добро пожаловать!</h1>
+                  <form class="home-search" id="home-search-form" autocomplete="off">
+                    <svg class="icon"><use href="#i-search"></use></svg>
+                    <input id="home-search-input" type="text" placeholder="Поиск в MaximWorld Search или адрес сайта" aria-label="Поиск на домашней странице">
+                    <button type="submit">Найти</button>
+                  </form>
+                  <div class="home-tiles-head">
+                    <span>Быстрые ссылки</span>
+                    <button class="link-btn" id="btn-edit-tiles"><svg class="icon"><use href="#i-edit"></use></svg><span>Редактировать</span></button>
+                  </div>
+                  <div class="home-tiles" id="home-tiles"></div>
+                </div>
+
+                <div class="home-widgets">
+                  <div class="widget clock-widget">
+                    <div class="widget-label">Сейчас</div>
+                    <div class="clock-time" id="home-clock">00:00</div>
+                    <div class="clock-date" id="home-date">1 января 2027</div>
+                    <div class="clock-tz" id="home-tz"></div>
+                  </div>
+                  <div class="widget ny-widget">
+                    <div class="widget-label">До Нового года</div>
+                    <div class="ny-count"><span id="ny-days">365</span><span class="ny-unit" id="ny-unit">дней</span></div>
+                    <div class="ny-year" id="ny-year">до 1 января 2028 года</div>
+                    <div class="ny-progress"><div class="ny-progress-bar" id="ny-progress-bar"></div></div>
+                    <div class="ny-caption" id="ny-caption">Год только начинается — впереди 365 поводов для чудес.</div>
+                  </div>
+                  <div class="widget fact-widget">
+                    <div class="widget-label">Новогодняя мысль</div>
+                    <div class="fact-text" id="home-fact"></div>
+                    <div class="fact-snow" aria-hidden="true">❄</div>
+                  </div>
+                </div>
+
+                <div class="home-feature-row">
+                  <button class="home-shortcut" data-open="ai"><span class="hs-ico">✦</span><span><b>Спросить Алису Max</b><small>Пересказ страницы, перевод, идеи</small></span></button>
+                  <button class="home-shortcut" data-open="services"><span class="hs-ico">☰</span><span><b>Открыть сервисы</b><small>Заметки, погода и снежный тир</small></span></button>
+                  <button class="home-shortcut" data-open="incognito"><span class="hs-ico">◐</span><span><b>Окно инкогнито</b><small>Без истории и следов в браузере</small></span></button>
+                </div>
+
+                <footer class="home-foot">Максим Андрущенко 2027 год. Все права защищены.</footer>
+              </div>
+            </section>
+
+            <!-- НАСТРОЙКИ -->
+            <section class="internal-page page-doc" data-page="settings" id="page-settings">
+              <div class="doc-inner">
+                <header class="doc-head">
+                  <span class="eyebrow">MaximWorld Browser</span>
+                  <h1>Настройки</h1>
+                  <p>Оформление, поиск, AI-помощник и аккаунт. Изменения сохраняются сразу.</p>
+                </header>
+
+                <section class="settings-card" id="settings-theme">
+                  <div class="settings-card-head"><h2>Оформление</h2><span class="badge-soft">Новый год круглый год</span></div>
+                  <div class="theme-grid" role="radiogroup" aria-label="Тема оформления">
+                    <button class="theme-option" data-theme-value="newyear-dark" type="button">
+                      <span class="theme-preview preview-dark"><i></i><i></i><i></i><b>❄</b></span>
+                      <span class="theme-name">Новогодняя тёмная</span>
+                      <span class="theme-desc">Ночное небо, гирлянды, снегопад</span>
+                    </button>
+                    <button class="theme-option" data-theme-value="light-winter" type="button">
+                      <span class="theme-preview preview-light"><i></i><i></i><i></i><b>❄</b></span>
+                      <span class="theme-name">Светлая зимняя</span>
+                      <span class="theme-desc">Морозное утро и мягкий голубой свет</span>
+                    </button>
+                  </div>
+                  <div class="form-row">
+                    <label for="set-snow">Снегопад</label>
+                    <select id="set-snow" class="select">
+                      <option value="low">Лёгкий</option>
+                      <option value="medium">Средний</option>
+                      <option value="high">Сильный</option>
+                    </select>
+                  </div>
+                </section>
+
+                <section class="settings-card" id="settings-general">
+                  <h2>Поиск и домашняя страница</h2>
+                  <div class="form-row">
+                    <label for="set-engine">Поисковая система</label>
+                    <select id="set-engine" class="select">
+                      <option value="maximworld">MaximWorld Search</option>
+                      <option value="yandex">Яндекс</option>
+                      <option value="google">Google</option>
+                    </select>
+                  </div>
+                  <p class="form-hint">MaximWorld Search — фирменный поисковый шлюз браузера. В открытой версии он использует индекс Яндекса; замена на собственный индекс описана в README.</p>
+                  <form class="form-inline" id="settings-home-form">
+                    <label for="set-homepage">Домашняя страница</label>
+                    <div class="inline-controls">
+                      <input id="set-homepage" type="text" class="input" placeholder="maximworld://home или https://…" spellcheck="false">
+                      <button type="submit" class="btn-primary">Сохранить</button>
+                      <button type="button" class="btn-ghost" id="btn-homepage-reset">Сбросить</button>
+                    </div>
+                  </form>
+                  <p class="form-hint">Введите <code>maximworld://home</code> для фирменной страницы или адрес сайта, который должен открываться при запуске новой вкладки.</p>
+                  <div class="form-row">
+                    <label for="set-language">Язык интерфейса</label>
+                    <select id="set-language" class="select" disabled title="В этой версии доступен только русский язык">
+                      <option value="ru">Русский</option>
+                    </select>
+                  </div>
+                </section>
+
+                <section class="settings-card" id="settings-ai">
+                  <div class="settings-card-head"><h2>AI-помощник «Алиса Max»</h2><span class="mode-badge" id="ai-mode-badge">Локальный режим</span></div>
+                  <div class="form-row">
+                    <label for="set-ai-character">Характер ответов</label>
+                    <select id="set-ai-character" class="select">
+                      <option value="friendly">Дружелюбный</option>
+                      <option value="concise">Краткий</option>
+                      <option value="detailed">Подробный</option>
+                    </select>
+                  </div>
+                  <form id="settings-ai-form" autocomplete="off">
+                    <div class="form-row">
+                      <label for="set-ai-base">API Base URL</label>
+                      <input id="set-ai-base" type="text" class="input" spellcheck="false" placeholder="https://llm.api.cloud.yandex.net/v1">
+                    </div>
+                    <div class="form-row">
+                      <label for="set-ai-model">Модель</label>
+                      <input id="set-ai-model" type="text" class="input" spellcheck="false" placeholder="gpt://FOLDER_ID/yandexgpt-lite/latest">
+                    </div>
+                    <div class="form-row">
+                      <label for="set-ai-key">API-ключ</label>
+                      <div class="inline-controls">
+                        <input id="set-ai-key" type="password" class="input" placeholder="Ключ не задан" autocomplete="new-password">
+                        <button type="submit" class="btn-primary">Сохранить</button>
+                        <button type="button" class="btn-ghost" id="btn-ai-key-clear">Удалить ключ</button>
+                      </div>
+                    </div>
+                  </form>
+                  <p class="form-hint" id="ai-key-hint">Без ключа Алиса Max работает локально: пересказ страниц, перевод, справки, калькулятор и поздравления. Ключ хранится зашифрованным через Windows DPAPI и не покидает этот компьютер, кроме запросов к выбранному AI-сервису. Подходит любой OpenAI-совместимый <code>/chat/completions</code>.</p>
+                </section>
+
+                <section class="settings-card" id="settings-account">
+                  <div class="settings-card-head"><h2>Аккаунт и синхронизация</h2><span class="mode-badge" id="settings-sync-badge">Не выполнен вход</span></div>
+                  <div id="settings-account-body"></div>
+                </section>
+
+                <section class="settings-card">
+                  <h2>О браузере</h2>
+                  <p class="form-hint">MaximWorld Browser запускается с правами администратора (манифест <code>requireAdministrator</code>). Запасной вариант настройки ярлыка описан в README.</p>
+                  <div class="inline-buttons">
+                    <button class="btn-ghost" type="button" data-internal-go="about">О программе</button>
+                    <button class="btn-ghost" type="button" id="btn-settings-github">GitHub проекта</button>
+                  </div>
+                </section>
+              </div>
+            </section>
+
+            <!-- ЗАКЛАДКИ -->
+            <section class="internal-page page-doc" data-page="bookmarks" id="page-bookmarks">
+              <div class="doc-inner">
+                <header class="doc-head doc-head-row">
+                  <div><span class="eyebrow">Коллекция</span><h1>Закладки</h1><p id="bookmarks-count">0 ссылок</p></div>
+                  <div class="doc-search"><svg class="icon"><use href="#i-search"></use></svg><input id="bookmarks-filter" type="search" placeholder="Поиск по закладкам" aria-label="Поиск по закладкам"></div>
+                </header>
+                <div class="list-card" id="bookmarks-list"></div>
+              </div>
+            </section>
+
+            <!-- ИСТОРИЯ -->
+            <section class="internal-page page-doc" data-page="history" id="page-history">
+              <div class="doc-inner">
+                <header class="doc-head doc-head-row">
+                  <div><span class="eyebrow">Хроника</span><h1>История</h1><p>На этом устройстве · <span id="history-count">0 записей</span></p></div>
+                  <div class="doc-actions">
+                    <div class="doc-search"><svg class="icon"><use href="#i-search"></use></svg><input id="history-filter" type="search" placeholder="Поиск по истории" aria-label="Поиск по истории"></div>
+                    <button class="btn-ghost btn-danger" id="btn-history-clear" type="button">Очистить</button>
+                  </div>
+                </header>
+                <div class="list-card" id="history-list"></div>
+              </div>
+            </section>
+
+            <!-- ЗАГРУЗКИ -->
+            <section class="internal-page page-doc" data-page="downloads" id="page-downloads">
+              <div class="doc-inner">
+                <header class="doc-head doc-head-row">
+                  <div><span class="eyebrow">Файлы</span><h1>Загрузки</h1><p id="downloads-count">0 файлов</p></div>
+                  <div class="doc-actions"><button class="btn-ghost btn-danger" id="btn-downloads-clear" type="button">Очистить список</button></div>
+                </header>
+                <div class="list-card" id="downloads-list"></div>
+              </div>
+            </section>
+
+            <!-- АККАУНТ (внутренняя страница) -->
+            <section class="internal-page page-doc" data-page="auth" id="page-auth">
+              <div class="doc-inner" id="auth-page-body"></div>
+            </section>
+
+            <!-- О ПРОГРАММЕ -->
+            <section class="internal-page page-doc" data-page="about" id="page-about">
+              <div class="doc-inner about-inner">
+                <div class="about-hero">
+                  <img class="about-logo" src="../../assets/icons/icon-256.png" alt="Логотип MaximWorld Browser">
+                  <div>
+                    <span class="eyebrow">О программе</span>
+                    <h1 class="about-name">MaximWorld Browser</h1>
+                    <p class="about-version">Версия <span id="about-version">1.0.0</span> · Windows 10/11 · x64</p>
+                    <p class="about-lead">Полнофункциональный браузер в новогоднем стиле: вкладки, умная адресная строка, закладки, история, загрузки, режим инкогнито, сервисы и AI-помощник «Алиса Max».</p>
+                  </div>
+                </div>
+                <div class="about-grid">
+                  <div class="about-card"><h3>Что внутри</h3><ul>
+                    <li>Две темы: новогодняя тёмная и светлая зимняя</li>
+                    <li>Гирлянда, снегопад и плавные анимации интерфейса</li>
+                    <li>«Алиса Max»: пересказ страницы, перевод, ответы и генерация текста</li>
+                    <li>Боковая панель «Сервисы»: заметки, погода, мини-игра</li>
+                    <li>Вход через Google, Яндекс ID, MAX и Telegram</li>
+                    <li>Синхронизация закладок, истории и настроек</li>
+                  </ul></div>
+                  <div class="about-card"><h3>Технологии</h3><ul>
+                    <li>Electron <span id="about-electron">—</span> · Chromium <span id="about-chrome">—</span></li>
+                    <li>Node.js <span id="about-node">—</span> · V8 <span id="about-v8">—</span></li>
+                    <li>HTML/CSS/JS без внешних UI-библиотек</li>
+                    <li>Сборка Windows-установщика: electron-builder (NSIS + Portable)</li>
+                  </ul>
+                  <div class="inline-buttons"><button class="btn-primary" type="button" id="btn-about-github">GitHub проекта</button><button class="btn-ghost" type="button" id="btn-about-site">Промо-сайт</button></div>
+                  </div>
+                </div>
+                <div class="about-copy">
+                  <strong>Максим Андрущенко 2027 год. Все права защищены.</strong>
+                  <span>Логотип и оформление — MaximWorld. Названия сервисов Google, Яндекс, MAX и Telegram являются товарными знаками их правообладателей и используются только для обозначения входа через соответствующий сервис.</span>
+                </div>
+              </div>
+            </section>
+
+          </div>
+          <div class="page-fade" id="page-fade" aria-hidden="true"></div>
+        </section>
+      </main>
+
+      <!-- AI-панель «Алиса Max» -->
+      <aside class="ai-panel" id="ai-panel" aria-label="Алиса Max" aria-hidden="true">
+        <div class="ai-panel-inner">
+          <header class="ai-header">
+            <div class="ai-avatar" id="ai-avatar" aria-hidden="true">
+              <svg viewBox="0 0 64 64" class="snowman">
+                <defs>
+                  <radialGradient id="smBody" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#d7ecff"/><stop offset="1" stop-color="#8fc0f0"/></radialGradient>
+                  <linearGradient id="smHat" x1="0" x2="1"><stop offset="0" stop-color="#22335f"/><stop offset="1" stop-color="#0e1b3d"/></linearGradient>
+                </defs>
+                <ellipse cx="32" cy="58" rx="22" ry="5" fill="rgba(0,0,0,.25)"/>
+                <circle cx="32" cy="45" r="15.5" fill="url(#smBody)"/>
+                <circle cx="32" cy="26.5" r="10.8" fill="url(#smBody)"/>
+                <path d="M21.5 21.8c.8-6.3 5-10 10.5-10s9.7 3.7 10.5 10z" fill="url(#smHat)"/>
+                <rect x="18.5" y="20.6" width="27" height="3.4" rx="1.7" fill="#2d4a87"/>
+                <path d="M15 32c5.5 3.4 11 4.4 17 4.4S43.5 35.4 49 32l-2 5.2c-4.8 2.6-10 3.6-15 3.6s-10.2-1-15-3.6z" fill="#e0476f"/>
+                <path d="M44.5 37.5l4.5 8.5-4.6-2-2.2 4.4-2.4-9.5z" fill="#c9355c"/>
+                <circle cx="28" cy="24.8" r="1.45" fill="#14213d"/><circle cx="36" cy="24.8" r="1.45" fill="#14213d"/>
+                <path d="M32 26.8l6.8 2.2-6.8 2.2z" fill="#ff9f43"/>
+                <path d="M26.5 31.2c3.5 1.8 7.5 1.8 11 0" fill="none" stroke="#5c89c4" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="32" cy="41" r="1.5" fill="#34558f"/><circle cx="32" cy="47" r="1.5" fill="#34558f"/>
+                <path d="M20 23c-2.6 1-4.2 3-4.6 5.8M44 23c2.6 1 4.2 3 4.6 5.8" fill="none" stroke="#6b4a2f" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="15.2" cy="29.4" r="1.6" fill="#ff5f6d"/><circle cx="48.8" cy="29.4" r="1.6" fill="#ff5f6d"/>
+              </svg>
+              <span class="ai-avatar-ring"></span>
+            </div>
+            <div class="ai-title">
+              <div class="ai-name">Алиса Max <span class="ai-tag">AI</span></div>
+              <div class="ai-status" id="ai-status">На связи</div>
+            </div>
+            <div class="ai-head-actions">
+              <button class="icon-btn" id="btn-ai-new" title="Новый диалог" aria-label="Новый диалог"><svg class="icon"><use href="#i-plus"></use></svg></button>
+              <button class="icon-btn" id="btn-ai-settings" title="Характер ответов" aria-label="Настройки AI"><svg class="icon"><use href="#i-settings"></use></svg></button>
+              <button class="icon-btn" id="btn-ai-close" title="Закрыть" aria-label="Закрыть Алису Max"><svg class="icon"><use href="#i-close"></use></svg></button>
+            </div>
+          </header>
+
+          <div class="ai-settings-pop" id="ai-settings-pop" hidden>
+            <div class="ai-pop-title">Характер ответов</div>
+            <label class="ai-radio"><input type="radio" name="ai-character" value="friendly"><span><b>Дружелюбный</b><small>Тепло, живо, с новогодним настроением</small></span></label>
+            <label class="ai-radio"><input type="radio" name="ai-character" value="concise"><span><b>Краткий</b><small>Только суть, 1–3 предложения</small></span></label>
+            <label class="ai-radio"><input type="radio" name="ai-character" value="detailed"><span><b>Подробный</b><small>Структурно, с примерами и выводами</small></span></label>
+            <button class="btn-ghost btn-small" id="btn-ai-open-settings" type="button">Настроить LLM API</button>
+          </div>
+
+          <div class="ai-messages" id="ai-messages" aria-live="polite"></div>
+
+          <div class="ai-quick" id="ai-quick">
+            <button class="ai-chip" type="button" data-ai-action="summarize"><svg class="icon"><use href="#i-snow"></use></svg>Пересказать страницу</button>
+            <button class="ai-chip" type="button" data-ai-action="translate">Перевести</button>
+            <button class="ai-chip" type="button" data-ai-action="generate">Поздравление</button>
+            <button class="ai-chip" type="button" data-ai-action="help">Что умеешь?</button>
+          </div>
+
+          <form class="ai-input-row" id="ai-form" autocomplete="off">
+            <textarea id="ai-input" rows="1" placeholder="Спросите Алису Max…" aria-label="Сообщение для Алисы Max"></textarea>
+            <button type="submit" class="ai-send" id="ai-send" title="Отправить (Enter)" aria-label="Отправить"><svg class="icon"><use href="#i-send"></use></svg></button>
+          </form>
+          <div class="ai-footnote" id="ai-mode-note">Локальный режим · история хранится на этом компьютере</div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Строка состояния ссылки -->
+    <div class="status-pill" id="status-pill" hidden></div>
+    <!-- Всплывающие уведомления -->
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <!-- Меню браузера -->
+    <div class="popover menu-popover" id="menu-popover" hidden>
+      <button class="pop-item" data-menu="new-tab"><svg class="icon"><use href="#i-plus"></use></svg><span>Новая вкладка</span><kbd>Ctrl+T</kbd></button>
+      <button class="pop-item" data-menu="new-window"><svg class="icon"><use href="#i-external"></use></svg><span>Новое окно</span><kbd>Ctrl+N</kbd></button>
+      <button class="pop-item" data-menu="incognito"><svg class="icon"><use href="#i-user"></use></svg><span>Новое окно инкогнито</span><kbd>Ctrl+Shift+N</kbd></button>
+      <div class="pop-sep"></div>
+      <button class="pop-item" data-menu="internal" data-value="bookmarks"><svg class="icon"><use href="#i-bookmark"></use></svg><span>Закладки</span><kbd>Ctrl+Shift+O</kbd></button>
+      <button class="pop-item" data-menu="internal" data-value="history"><svg class="icon"><use href="#i-history"></use></svg><span>История</span><kbd>Ctrl+H</kbd></button>
+      <button class="pop-item" data-menu="internal" data-value="downloads"><svg class="icon"><use href="#i-download"></use></svg><span>Загрузки</span><kbd>Ctrl+J</kbd></button>
+      <div class="pop-sep"></div>
+      <button class="pop-item" data-menu="services"><svg class="icon"><use href="#i-services"></use></svg><span>Сервисы</span></button>
+      <button class="pop-item" data-menu="ai"><svg class="icon"><use href="#i-sparkle"></use></svg><span>Алиса Max</span><kbd>Ctrl+Shift+A</kbd></button>
+      <button class="pop-item" data-menu="internal" data-value="settings"><svg class="icon"><use href="#i-settings"></use></svg><span>Настройки</span><kbd>Ctrl+,</kbd></button>
+      <button class="pop-item" data-menu="internal" data-value="about"><svg class="icon"><use href="#i-about"></use></svg><span>О программе</span></button>
+      <div class="pop-sep"></div>
+      <button class="pop-item" data-menu="github"><svg class="icon"><use href="#i-globe"></use></svg><span>GitHub проекта</span></button>
+    </div>
+
+    <!-- Поповер аккаунта -->
+    <div class="popover account-popover" id="account-popover" hidden></div>
+
+    <!-- Универсальное модальное окно (редактирование плитки и т. п.) -->
+    <div class="modal-overlay" id="modal-overlay" hidden>
+      <div class="modal-card" id="modal-card" role="dialog" aria-modal="true"></div>
+    </div>
+
+    <!-- Экран входа -->
+    <div class="auth-screen" id="auth-screen" hidden>
+      <div class="auth-aurora" aria-hidden="true"></div>
+      <div class="auth-layout">
+        <div class="auth-showcase">
+          <div class="auth-show-brand">
+            <img src="../../assets/icons/icon-128.png" alt="" draggable="false">
+            <div><div class="home-wordmark">MAXIMWORLD</div><div class="home-tagline">Браузер, в котором всегда Новый год</div></div>
+          </div>
+          <h2>Ваш браузер.<br>Ваши закладки.<br><span>Везде с вами.</span></h2>
+          <ul class="auth-perks">
+            <li><b>Синхронизация</b><span>Закладки, история, настройки и заметки под вашим аккаунтом</span></li>
+            <li><b>«Алиса Max» рядом</b><span>Пересказ страниц, перевод и ответы на вопросы</span></li>
+            <li><b>Новогоднее настроение</b><span>Гирлянды, снегопад и две зимние темы</span></li>
+          </ul>
+          <div class="auth-snowflakes" aria-hidden="true"><span>❄</span><span>❅</span><span>❆</span><span>❄</span><span>❅</span></div>
+        </div>
+        <div class="auth-card">
+          <div class="auth-card-badge">Вход в MaximWorld</div>
+          <h1>С возвращением!</h1>
+          <p class="auth-sub">Войдите через привычный сервис, чтобы синхронизировать данные браузера. Без входа всё тоже работает — данные останутся на этом компьютере.</p>
+          <div class="auth-buttons">
+            <button class="auth-btn auth-google" type="button" data-login-provider="google">
+              <span class="auth-logo" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg></span>
+              <span>Войти через Google</span>
+            </button>
+            <button class="auth-btn auth-yandex" type="button" data-login-provider="yandex">
+              <span class="auth-logo" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#FC3F1D"/><path fill="#fff" d="M27.6 36h-4.9V21.6L18.4 25l-3.6-4.7L24.6 12h3z"/></svg></span>
+              <span>Войти с Яндекс ID</span>
+            </button>
+            <button class="auth-btn auth-max" type="button" data-login-provider="max">
+              <span class="auth-logo" aria-hidden="true"><svg viewBox="0 0 48 48"><defs><linearGradient id="maxG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f6bff"/><stop offset="1" stop-color="#4b2bd6"/></linearGradient></defs><rect x="3" y="3" width="42" height="42" rx="13" fill="url(#maxG)"/><path fill="#fff" d="M12.5 33V15h5l6.5 9.4L30.5 15h5v18h-4.6V22.7L25.2 30h-2.4L17.1 22.7V33z"/></svg></span>
+              <span>Войти через MAX</span>
+            </button>
+            <button class="auth-btn auth-telegram" type="button" data-login-provider="telegram">
+              <span class="auth-logo" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#2AABEE"/><path fill="#fff" d="M33.8 15.2L12.4 23.5c-1.2.5-1.2 1.2-.2 1.5l5.5 1.7 2.1 6.4c.3.7.5 1 1.2 1 .6 0 .9-.3 1.3-.7l2.9-2.8 5.8 4.3c1.1.6 1.8.3 2.1-1l3.8-17.8c.4-1.6-.6-2.3-1.1-2.9zm-14.6 9.9l12-7.4c.6-.4 1.1-.2.7.3l-10.2 9.2-.4 4.4z"/></svg></span>
+              <span>Войти через Telegram</span>
+            </button>
+          </div>
+          <div class="auth-note" id="auth-note" role="status"></div>
+          <button class="auth-skip" id="auth-skip" type="button">Продолжить без входа</button>
+          <p class="auth-legal">OAuth 2.0 + PKCE · пароль вводится только на сайте сервиса. <button type="button" class="link-btn" id="auth-setup-help">Как настроить вход?</button></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ожидание входа -->
+    <div class="modal-overlay auth-waiting" id="auth-waiting" hidden>
+      <div class="modal-card waiting-card" role="status" aria-live="polite">
+        <div class="waiting-snow" aria-hidden="true">❄</div>
+        <h2 id="auth-waiting-title">Ожидаем подтверждение…</h2>
+        <p id="auth-waiting-text">Открыли сервис в браузере. Подтвердите вход и вернитесь сюда.</p>
+        <p class="form-hint" id="auth-waiting-hint">Окно можно скрыть — вход продолжится в фоне, а результат появится в браузере.</p>
+        <button class="btn-ghost" id="auth-waiting-hide" type="button">Продолжить без ожидания</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="snow.js"></script>
+  <script src="core.js"></script>
+  <script src="ui.js"></script>
+  <script src="pages.js"></script>
+  <script src="lists.js"></script>
+  <script src="ai.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

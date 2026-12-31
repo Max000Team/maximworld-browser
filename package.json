@@ -1,0 +1,90 @@
+{
+  "name": "maximworld-browser",
+  "productName": "MaximWorld Browser",
+  "version": "1.0.0",
+  "description": "МаксимWorld Browser — новогодний браузер на Electron с AI-помощником «Алиса Max»",
+  "main": "src/main/main.js",
+  "author": "Максим Андрущенко",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "icons": "node scripts/build-icons.cjs",
+    "screenshots": "electron . --screenshots",
+    "smoke": "electron . --smoke",
+    "test:core": "electron scripts/test-core.cjs",
+    "pack": "electron-builder --win dir",
+    "dist": "electron-builder --win nsis portable",
+    "dist:nsis": "electron-builder --win nsis",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0",
+    "sharp": "^0.34.4"
+  },
+  "build": {
+    "appId": "ru.maximworld.browser",
+    "productName": "MaximWorld Browser",
+    "copyright": "Максим Андрущенко 2027 год. Все права защищены.",
+    "asar": true,
+    "compression": "normal",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "README.md",
+      "LICENSE"
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "requireAdministrator",
+      "signAndEditExecutable": true,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "MaximWorld-Browser-Setup-${version}.${ext}",
+      "oneClick": false,
+      "perMachine": true,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MaximWorld Browser",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "MaximWorld-Browser-Portable-${version}.${ext}",
+      "requestExecutionLevel": "admin"
+    },
+    "fileAssociations": []
+  }
+}

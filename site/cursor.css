@@ -1,0 +1,42 @@
+/* MaximWorld Browser — промо-сайт: кастомный курсор, лайтбокс, доступность */
+[hidden] { display: none !important; }
+
+/* Кастомный курсор: светящаяся точка, снежинка и кольцо; хвост рисуется на canvas */
+.cursor { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 10000; pointer-events: none; opacity: 0; transition: opacity .18s ease; will-change: transform; }
+.cursor.visible { opacity: 1; }
+.cursor-core { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #f2fbff; box-shadow: 0 0 10px 2px rgba(126, 214, 255, .95), 0 0 24px 7px rgba(155, 133, 255, .55); }
+.cursor-ring { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid rgba(126, 214, 255, .68); box-shadow: 0 0 16px rgba(126, 214, 255, .3), inset 0 0 12px rgba(155, 133, 255, .22); transition: width .22s cubic-bezier(.2, .9, .3, 1.2), height .22s cubic-bezier(.2, .9, .3, 1.2), left .22s, top .22s, border-color .22s, background .22s, box-shadow .22s; }
+.cursor-flake { position: absolute; left: 15px; top: -29px; font-size: 14px; line-height: 1; color: #d5f1ff; text-shadow: 0 0 10px rgba(126, 214, 255, .95), 0 0 22px rgba(155, 133, 255, .65); transform-origin: center; transition: color .22s, transform .3s cubic-bezier(.2, .9, .3, 1.2), opacity .2s; opacity: .92; pointer-events: none; }
+.cursor.hover .cursor-ring { width: 52px; height: 52px; left: -26px; top: -26px; border-color: rgba(255, 209, 102, .9); background: rgba(126, 214, 255, .07); box-shadow: 0 0 24px rgba(255, 209, 102, .34), inset 0 0 14px rgba(255, 209, 102, .14); }
+.cursor.hover .cursor-flake { color: #ffe8ad; transform: scale(1.25) rotate(28deg); }
+.cursor.down .cursor-ring { width: 26px; height: 26px; left: -13px; top: -13px; background: rgba(126, 214, 255, .16); border-color: rgba(255, 255, 255, .9); }
+.cursor.down .cursor-flake { transform: scale(.82) rotate(-24deg); }
+.cursor.text .cursor-ring { width: 6px; height: 28px; left: -3px; top: -14px; border-radius: 3px; border-color: rgba(255, 209, 102, .9); background: rgba(255, 209, 102, .12); }
+.cursor.text .cursor-flake { opacity: 0; }
+.cursor.text .cursor-core { opacity: 0; }
+#cursor-trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9999; pointer-events: none; }
+
+@media (pointer: fine) {
+  html.has-cursor, html.has-cursor * { cursor: none !important; }
+  html.has-cursor input, html.has-cursor textarea { caret-color: var(--ice); }
+}
+@media (hover: none), (pointer: coarse) {
+  .cursor, #cursor-trail { display: none !important; }
+}
+
+/* Лайтбокс для скриншотов */
+.lightbox { position: fixed; inset: 0; z-index: 5000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 64px 24px 24px; background: rgba(2, 6, 18, .92); backdrop-filter: blur(14px); animation: fadeIn .2s ease; }
+.lightbox img { max-width: min(1400px, 95vw); max-height: 80vh; width: auto; height: auto; border-radius: 18px; border: 1px solid var(--line-strong); box-shadow: 0 44px 110px rgba(0, 0, 0, .65); object-fit: contain; background: #050d22; }
+.lightbox p { color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; max-width: 760px; margin: 0; }
+.lightbox-close { position: absolute; top: 18px; right: 22px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; line-height: 1; color: #fff; background: rgba(255, 255, 255, .08); border: 1px solid var(--line-strong); transition: background .2s, transform .2s; }
+.lightbox-close:hover { background: rgba(255, 110, 130, .28); transform: rotate(90deg); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+  .cursor, #cursor-trail { display: none !important; }
+  .hero-logo-parallax, .float-card, .shot-frame { transform: none !important; }
+}

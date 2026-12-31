@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaximWorld Browser — браузер, в котором всегда Новый год</title>
+  <meta name="description" content="MaximWorld Browser — новогодний браузер для Windows 10/11: гирлянды, снегопад, AI-помощник «Алиса Max», две зимние темы, вход через Google, Яндекс ID, MAX и Telegram.">
+  <meta name="theme-color" content="#050b1c">
+  <meta property="og:title" content="MaximWorld Browser — Новый год в каждом окне">
+  <meta property="og:description" content="Полнофункциональный браузер в новогоднем стиле: «Алиса Max», сервисы, синхронизация и две зимние темы.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/screenshots/home-dark.png">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/icon-256.png">
+  <link rel="apple-touch-icon" href="assets/icon-256.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="sections.css">
+  <link rel="stylesheet" href="cursor.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="MaximWorld Browser — на главную">
+        <img src="assets/icon-64.png" alt="" width="38" height="38">
+        <span class="brand-name">MAXIM<b>WORLD</b></span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#features">Возможности</a>
+        <a href="#ai">Алиса Max</a>
+        <a href="#gallery">Скриншоты</a>
+        <a href="#themes">Темы</a>
+        <a href="#download">Скачать</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-link" data-repo-link href="https://github.com/maximworld/maximworld-browser" target="_blank" rel="noopener" aria-label="GitHub проекта" title="GitHub проекта">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.3 11.3 0 00-3.6 22c.6.1.8-.2.8-.5v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 015.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.6.8.5A11.3 11.3 0 0012 .7z"/></svg>
+        </a>
+        <a class="btn btn-small btn-primary" href="#download">Скачать</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="pill" data-reveal><span class="pill-dot"></span>Версия 1.0 · Windows 10/11</span>
+          <h1 data-reveal style="--delay:.06s">Браузер,<br>в котором всегда<br><span class="grad-text">Новый год.</span></h1>
+          <p class="lead" data-reveal style="--delay:.12s">MaximWorld Browser — полнофункциональный браузер с гирляндами, снегопадом, AI-помощником «Алиса Max» и двумя зимними темами. Всё, что нужно для работы и праздника, — в одном окне.</p>
+          <div class="hero-actions" data-reveal style="--delay:.18s">
+            <a class="btn btn-primary btn-glow" data-download-link href="https://github.com/maximworld/maximworld-browser/releases/latest" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+              Скачать для Windows
+            </a>
+            <a class="btn btn-ghost" href="#gallery">Посмотреть скриншоты</a>
+          </div>
+          <dl class="hero-facts" data-reveal style="--delay:.24s">
+            <div><dt>AI-помощник</dt><dd>Алиса Max</dd></div>
+            <div><dt>Оформление</dt><dd>2 зимние темы</dd></div>
+            <div><dt>Вход</dt><dd>4 сервиса</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-visual" data-reveal style="--delay:.15s" aria-label="Интерфейс MaximWorld Browser на домашней странице">
+          <div class="hero-glow" aria-hidden="true"></div>
+          <div class="hero-logo-parallax" data-depth="0.035" aria-hidden="true">
+            <span class="orbit orbit-1"></span><span class="orbit orbit-2"></span>
+            <img class="hero-logo" src="assets/icon-256.png" alt="" width="128" height="128">
+          </div>
+          <figure class="shot-frame tilt" data-depth="0.016">
+            <img src="assets/screenshots/home-dark.png" alt="Домашняя страница MaximWorld Browser: поиск, быстрые ссылки, часы и счётчик дней до Нового года" width="1440" height="900">
+            <figcaption class="sr-only">Новая вкладка MaximWorld Browser в тёмной новогодней теме</figcaption>
+          </figure>
+          <div class="float-card float-count" data-depth="0.045" aria-hidden="true">
+            <span class="fc-label">До Нового года</span>
+            <strong>365</strong><small>дней</small>
+            <span class="fc-bar"><i></i></span>
+          </div>
+          <div class="float-card float-alice" data-depth="0.06" aria-hidden="true">
+            <img src="assets/icon-48.png" alt="" width="34" height="34">
+            <div><b>Алиса Max</b><span>Перескажу страницу в один клик</span></div>
+          </div>
+          <div class="float-card float-sync" data-depth="0.05" aria-hidden="true">
+            <span class="sync-dot"></span><div><b>Синхронизировано</b><span>закладки · история · настройки</span></div>
+          </div>
+        </div>
+      </div>
+      <a class="scroll-hint" href="#features" aria-label="Листать вниз"><span></span></a>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-group"><span>Гирлянды и снегопад</span><i>✦</i><span>Алиса Max</span><i>✦</i><span>Умная адресная строка</span><i>✦</i><span>Заметки, погода, мини-игры</span><i>✦</i><span>Google · Яндекс ID · MAX · Telegram</span><i>✦</i><span>Тёмная и светлая темы</span><i>✦</i></div>
+        <div class="ticker-group"><span>Гирлянды и снегопад</span><i>✦</i><span>Алиса Max</span><i>✦</i><span>Умная адресная строка</span><i>✦</i><span>Заметки, погода, мини-игры</span><i>✦</i><span>Google · Яндекс ID · MAX · Telegram</span><i>✦</i><span>Тёмная и светлая темы</span><i>✦</i></div>
+      </div>
+    </div>
+
+    <section class="section" id="features">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="eyebrow">Возможности</span>
+          <h2>Всё как в большом браузере.<br><span class="grad-text">Только с характером праздника.</span></h2>
+          <p>MaximWorld Browser не декоративная оболочка: вкладки, закладки, история, загрузки, инкогнито, AI и аккаунт работают по-настоящему.</p>
+        </header>
+
+        <div class="bento">
+          <article class="feature-card feature-wide card-holiday" data-reveal>
+            <div class="garland-demo" aria-hidden="true"><svg viewBox="0 0 520 46" preserveAspectRatio="none"><path d="M0 6 Q 65 44 130 8 T 260 8 T 390 8 T 520 8" fill="none" stroke="rgba(185,220,255,.4)" stroke-width="1.5"/><g class="bulbs"><circle cx="34" cy="23" r="5" fill="#ffd166"/><circle cx="78" cy="27" r="5" fill="#7ed6ff"/><circle cx="130" cy="10" r="5" fill="#ff8ab5"/><circle cx="182" cy="26" r="5" fill="#66e6b0"/><circle cx="225" cy="27" r="5" fill="#ffd166"/><circle cx="260" cy="10" r="5" fill="#9b85ff"/><circle cx="300" cy="25" r="5" fill="#ff8ab5"/><circle cx="348" cy="27" r="5" fill="#7ed6ff"/><circle cx="390" cy="10" r="5" fill="#ffd166"/><circle cx="432" cy="26" r="5" fill="#66e6b0"/><circle cx="478" cy="23" r="5" fill="#ff8ab5"/></g></svg></div>
+            <div class="fc-icon">❄</div>
+            <h3>Новогоднее оформление</h3>
+            <p>Тёмно-синяя ночная тема с гирляндой по верхней панели, плавным снегопадом и мерцающими огоньками. А для морозного утра — светлая зимняя тема.</p>
+            <div class="chip-row"><span>Гирлянда</span><span>Снегопад</span><span>Плавные анимации</span></div>
+          </article>
+
+          <article class="feature-card feature-wide card-ai" data-reveal style="--delay:.08s">
+            <div class="ai-orb" aria-hidden="true"><img src="assets/icon-128.png" alt="" width="72" height="72"></div>
+            <div class="fc-icon">✦</div>
+            <h3>Алиса Max — AI-помощник</h3>
+            <p>Пересказывает открытую страницу, переводит текст, отвечает на вопросы и придумывает поздравления. Три характера ответов, история чата и работа в локальном режиме даже без API-ключа.</p>
+            <div class="chip-row"><span>Пересказ страницы</span><span>Перевод</span><span>Генерация текста</span></div>
+          </article>
+
+          <article class="feature-card" data-reveal>
+            <div class="fc-icon">⌕</div>
+            <h3>Умная адресная строка</h3>
+            <p>Понимает, где адрес, а где поисковый запрос. Подсказки из истории, закладок и быстрых ссылок, выбор поисковика и управление с клавиатуры.</p>
+          </article>
+
+          <article class="feature-card" data-reveal style="--delay:.06s">
+            <div class="fc-icon">☰</div>
+            <h3>Сервисы рядом</h3>
+            <p>Заметки с автосохранением, погода от Open-Meteo и мини-игра «Снежный тир» — в боковой панели, как в Яндекс Браузере.</p>
+          </article>
+
+          <article class="feature-card" data-reveal style="--delay:.12s">
+            <div class="fc-icon">◎</div>
+            <h3>Вход и синхронизация</h3>
+            <p>Google, Яндекс ID, MAX и Telegram. Закладки, история, настройки и заметки синхронизируются под вашим аккаунтом.</p>
+          </article>
+
+          <article class="feature-card feature-half" data-reveal>
+            <div class="fc-icon">◐</div>
+            <h3>Инкогнито без следов</h3>
+            <p>Отдельное окно с собственной сессией: история, AI-диалоги и загрузки не сохраняются. Закрыли окно — следов нет.</p>
+            <div class="mini-incognito"><span></span><span></span><span></span><em>Инкогнито</em></div>
+          </article>
+
+          <article class="feature-card feature-half" data-reveal style="--delay:.08s">
+            <div class="fc-icon">▣</div>
+            <h3>Готов к Windows 10/11</h3>
+            <p>Установщик NSIS и портативная версия. Запуск с правами администратора через манифест <code>requireAdministrator</code>.</p>
+            <div class="chip-row"><span>.exe</span><span>x64</span><span>Portable</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-ai" id="ai">
+      <div class="container split">
+        <div class="split-copy" data-reveal>
+          <span class="eyebrow">AI-помощник</span>
+          <h2>Алиса Max.<br><span class="grad-text">Умная, тёплая, рядом.</span></h2>
+          <p class="lead-sm">Откройте панель справа или нажмите «Пересказать страницу» — помощник прочитает материал и выделит главное. А ещё переведёт фразу, посчитает пример, найдёт справку и сочинит поздравление.</p>
+          <ul class="check-list">
+            <li><b>Три характера ответов</b><span>Дружелюбный, краткий или подробный — переключается на лету.</span></li>
+            <li><b>Пересказ открытой страницы</b><span>Работает с обычными сайтами и внутренними страницами браузера.</span></li>
+            <li><b>Перевод и генерация текста</b><span>Локальный словарь и MyMemory без ключа, свободные ответы — через любой OpenAI-совместимый API.</span></li>
+            <li><b>История и настройки</b><span>Диалоги хранятся локально, ключ шифруется через Windows DPAPI.</span></li>
+          </ul>
+          <a class="text-link" href="#gallery" data-gallery-open="ai-panel-dark">Посмотреть панель в интерфейсе <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="chat-demo" data-reveal style="--delay:.1s" aria-label="Пример диалога с Алисой Max">
+          <div class="chat-head">
+            <span class="chat-avatar"><img src="assets/icon-64.png" alt="" width="42" height="42"></span>
+            <div><b>Алиса Max</b><small><i></i>На связи</small></div>
+            <span class="chat-badge">AI</span>
+          </div>
+          <div class="chat-body">
+            <div class="chat-msg user">Перескажи страницу о новогодних традициях</div>
+            <div class="chat-msg assistant">
+              <b>Главное со страницы</b>
+              <p>Традиция украшать ёлку пришла в Россию из Германии и стала массовой в XIX веке. Главный Дед Мороз живёт в Великом Устюге, а его резиденция открылась в 1998 году.</p>
+              <span class="chat-meta"><i></i>локально · 12:05</span>
+            </div>
+            <div class="chat-msg user">Придумай короткое поздравление</div>
+            <div class="chat-msg assistant short">С Новым годом! Пусть он принесёт здоровье, удачу и много поводов для радости.</div>
+          </div>
+          <div class="chat-chips"><span>Пересказать страницу</span><span>Перевести</span><span>Поздравление</span></div>
+          <div class="chat-input"><span>Спросите Алису Max…</span><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-gallery" id="gallery">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="eyebrow">Скриншоты</span>
+          <h2>Посмотрите браузер <span class="grad-text">в деле</span></h2>
+          <p>Семь экранов — от новой вкладки и AI-панели до светлой темы и экрана входа. Нажмите на снимок, чтобы увеличить.</p>
+        </header>
+
+        <div class="gallery" data-reveal>
+          <div class="gallery-stage">
+            <button class="gallery-zoom" id="gallery-zoom" type="button" aria-label="Увеличить скриншот">
+              <img id="gallery-image" src="assets/screenshots/home-dark.png" alt="Домашняя страница MaximWorld Browser" width="1440" height="900">
+              <span class="zoom-hint">Нажмите, чтобы увеличить</span>
+            </button>
+            <button class="gallery-arrow prev" id="gallery-prev" type="button" aria-label="Предыдущий скриншот">‹</button>
+            <button class="gallery-arrow next" id="gallery-next" type="button" aria-label="Следующий скриншот">›</button>
+          </div>
+          <div class="gallery-caption"><b id="gallery-title">Новая вкладка</b><span id="gallery-desc">Поиск, часы, счётчик дней до Нового года и редактируемые плитки быстрых ссылок.</span></div>
+          <div class="gallery-thumbs" id="gallery-thumbs" role="tablist" aria-label="Скриншоты интерфейса"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-themes" id="themes">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="eyebrow">Две темы</span>
+          <h2>От ночного снегопада <span class="grad-text">до морозного утра</span></h2>
+          <p>Переключайте оформление в один клик — интерфейс, гирлянда и снегопад подстраиваются под настроение.</p>
+        </header>
+        <div class="theme-switcher" data-reveal>
+          <div class="theme-tabs" role="tablist" aria-label="Выбор темы">
+            <button class="theme-tab active" type="button" role="tab" aria-selected="true" data-theme-shot="dark"><span class="tdot dark"></span>Новогодняя тёмная</button>
+            <button class="theme-tab" type="button" role="tab" aria-selected="false" data-theme-shot="light"><span class="tdot light"></span>Светлая зимняя</button>
+          </div>
+          <figure class="theme-stage">
+            <img id="theme-image" src="assets/screenshots/home-dark.png" alt="Домашняя страница в новогодней тёмной теме" width="1440" height="900" loading="lazy">
+            <figcaption id="theme-caption">Ночное небо, тёплые огоньки гирлянды и мягкий снегопад</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-download" id="download">
+      <div class="container">
+        <div class="download-card" data-reveal>
+          <div class="download-copy">
+            <span class="eyebrow">Скачать</span>
+            <h2>Новый год уже<br><span class="grad-text">на рабочем столе</span></h2>
+            <p>Скачайте установщик для Windows 10/11 x64, установите браузер и войдите через любимый сервис. Установщик и Portable-версия публикуются в GitHub Releases.</p>
+            <div class="download-actions">
+              <a class="btn btn-primary btn-glow btn-big" data-download-link href="https://github.com/maximworld/maximworld-browser/releases/latest" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+                Скачать .exe
+              </a>
+              <a class="btn btn-ghost btn-big" data-releases-link href="https://github.com/maximworld/maximworld-browser/releases" target="_blank" rel="noopener">Все релизы</a>
+            </div>
+            <ul class="download-notes">
+              <li>Установщик NSIS и Portable-версия</li>
+              <li>Запуск от имени администратора</li>
+              <li>Лицензия MIT · исходный код открыт</li>
+            </ul>
+          </div>
+          <div class="download-art" aria-hidden="true">
+            <div class="download-ring"></div>
+            <img src="assets/icon-512.png" alt="" width="256" height="256">
+            <span class="dl-flake f1">❄</span><span class="dl-flake f2">❅</span><span class="dl-flake f3">❆</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="MaximWorld Browser — наверх"><img src="assets/icon-64.png" alt="" width="40" height="40"><span class="brand-name">MAXIM<b>WORLD</b></span></a>
+        <p>Новогодний браузер для Windows 10/11: гирлянды, снегопад, «Алиса Max» и всё, что нужно для работы и праздника.</p>
+      </div>
+      <nav class="footer-col" aria-label="Разделы сайта">
+        <b>Разделы</b>
+        <a href="#features">Возможности</a><a href="#ai">Алиса Max</a><a href="#gallery">Скриншоты</a><a href="#download">Скачать</a>
+      </nav>
+      <nav class="footer-col" aria-label="Проект">
+        <b>Проект</b>
+        <a data-repo-link href="https://github.com/maximworld/maximworld-browser" target="_blank" rel="noopener">GitHub</a>
+        <a data-readme-link href="https://github.com/maximworld/maximworld-browser#readme" target="_blank" rel="noopener">Документация</a>
+        <a data-issues-link href="https://github.com/maximworld/maximworld-browser/issues" target="_blank" rel="noopener">Сообщить об ошибке</a>
+        <a data-license-link href="https://github.com/maximworld/maximworld-browser/blob/main/LICENSE" target="_blank" rel="noopener">Лицензия MIT</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <span>© Максим Андрущенко 2027 год. Все права защищены.</span>
+      <span>Сделано с любовью к Новому году и хорошим браузерам.</span>
+    </div>
+  </footer>
+
+  <!-- Кастомный курсор: снежинка, светящаяся точка, шлейф и снежная вспышка при клике -->
+  <canvas id="cursor-trail" aria-hidden="true"></canvas>
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor-ring"></span>
+    <span class="cursor-core"></span>
+    <span class="cursor-flake">❄</span>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Увеличенный скриншот" hidden>
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Закрыть">×</button>
+    <img id="lightbox-image" src="assets/screenshots/home-dark.png" alt="">
+    <p id="lightbox-caption"></p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
