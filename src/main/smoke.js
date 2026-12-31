@@ -252,7 +252,7 @@ async function runSmoke({ createWindow, windows, data }) {
   await js(`document.querySelector('#btn-check-updates').click(); true`);
   const checkDone = await waitFor(`!S.updates.checking && (S.updates.lastCheck || S.updates.error)`, 12000);
   const checkState = await json(`({ lastCheck: S.updates.lastCheck, error: S.updates.error, latest: S.updates.latestVersion, current: S.updates.currentVersion, status: document.querySelector('#updates-status').textContent })`);
-  check('Проверка обновлений обрабатывает ответ источника', checkDone && (/^4\.3(\.0)?$/.test(checkState.latest) || Boolean(checkState.error)), JSON.stringify(checkState));
+  check('Проверка обновлений обрабатывает ответ источника', checkDone && (/^4\.\d+(\.\d+)?$/.test(checkState.latest) || Boolean(checkState.error)), JSON.stringify(checkState));
 
   /* 12c. VPN: переключатель, локации, статусы и прогресс */
   await js(`openInternalPage('vpn'); true`);

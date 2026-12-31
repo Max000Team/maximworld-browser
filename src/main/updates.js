@@ -71,9 +71,16 @@ function readJson(file) {
   }
 }
 
-function bundledChangelog(config) {
-  const fromDisk = readJson(BUNDLED_CHANGELOG) || readJson(path.join(process.resourcesPath || '', 'changelog.json'));
-  if (fromDisk) return normalizeChangelog(fromDisk, config.updateSource);
+function bundledChangelog(app, config) {
+  const candidates = [];
+  if (process.resourcesPath) candidates.push(path.join(process.resourcesPath, 'changelog.json'));
+  try { candidates.push(path.join(path.dirname(app.getAppPath()), 'changelog.json')); } catch { /* ignore */ }
+  try { candidates.push(path.join(app.getAppPath(), 'changelog.json')); } catch { /* ignore */ }
+  candidates.push(BUNDLED_CHANGELOG);
+  for (const file of candidates) {
+    const parsed = readJson(file);
+    if (parsed) return normalizeChangelog(parsed, config.updateSource);
+  }
   try {
     // На случай нестандартной упаковки — встроенная копия из asar.
     return normalizeChangelog(require('../../changelog.json'), config.updateSource);
@@ -96,7 +103,7 @@ function loadChangelog(app, config) {
       }
     }
   }
-  const bundled = bundledChangelog(config);
+  const bundled = bundledChangelog(app, config);
   bundled.origin = 'bundled';
   return bundled;
 }

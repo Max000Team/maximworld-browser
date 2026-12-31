@@ -39,6 +39,7 @@
       "src/**/*",
       "assets/**/*",
       "package.json",
+      "changelog.json",
       "README.md",
       "LICENSE"
     ],
