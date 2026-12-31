@@ -29,20 +29,20 @@ site/
 
 ## Настройка перед публикацией
 
-Откройте `site/script.js` и замените:
+Адрес репозитория уже указан в `site/script.js`:
 
 ```js
 const CONFIG = {
-  repo: 'https://github.com/<ваш-логин>/<репозиторий>'
+  repo: 'https://github.com/Max000Team/maximworld-browser'
 };
 ```
 
-Скрипт подставит этот адрес в ссылки GitHub, README, Issues, лицензию и в кнопки скачивания:
+Скрипт подставляет этот адрес в ссылки GitHub, README, Issues, лицензию и в кнопки скачивания:
 
-- «Скачать для Windows» / «Скачать .exe» → `<repo>/releases/latest`;
-- «Все релизы» → `<repo>/releases`.
+- «Скачать для Windows» / «Скачать .exe» → `https://github.com/Max000Team/maximworld-browser/releases/latest`;
+- «Все релизы» → `https://github.com/Max000Team/maximworld-browser/releases`.
 
-Если JavaScript отключён, используются ссылки-заглушки из `index.html` — при желании замените в них `maximworld` на ваш логин вручную.
+Если JavaScript отключён, используются те же ссылки из `index.html`. При публикации форка под другим аккаунтом замените `Max000Team` на свой логин в `script.js` и `index.html`.
 
 Скриншоты обновляются командой `npm run screenshots` из корня проекта: они сохраняются одновременно в `docs/screenshots/` и `site/assets/screenshots/`.
 
@@ -55,7 +55,7 @@ const CONFIG = {
 1. Запушьте репозиторий на GitHub.
 2. **Settings → Pages → Build and deployment → Source:** выберите **GitHub Actions**.
 3. Дождитесь завершения workflow **Deploy promo site to GitHub Pages**.
-4. Сайт будет доступен по адресу `https://<логин>.github.io/<репозиторий>/`.
+4. Сайт будет доступен по адресу **https://max000team.github.io/maximworld-browser/**.
 
 ### Без Actions
 

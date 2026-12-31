@@ -300,7 +300,7 @@ function initMenu() {
     else if (action === 'internal') openInternalPage(item.dataset.value);
     else if (action === 'services') toggleServicesPanel(true);
     else if (action === 'ai') openAiPanel();
-    else if (action === 'github') openExternal((S.appInfo && S.appInfo.github) || 'https://github.com/maximworld/maximworld-browser');
+    else if (action === 'github') openExternal((S.appInfo && S.appInfo.github) || 'https://github.com/Max000Team/maximworld-browser');
   });
   document.addEventListener('pointerdown', (event) => {
     if (!menu || menu.hidden) return;

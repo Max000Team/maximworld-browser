@@ -13,8 +13,8 @@ module.exports = {
   appName: 'MaximWorld Browser',
   version: '1.0.0',
   copyright: 'Максим Андрущенко 2027 год. Все права защищены.',
-  website: 'https://github.com/maximworld/maximworld-browser',
-  github: 'https://github.com/maximworld/maximworld-browser',
+  website: 'https://github.com/Max000Team/maximworld-browser',
+  github: 'https://github.com/Max000Team/maximworld-browser',
 
   // Локальный HTTP-сервер, который принимает OAuth redirect (loopback, RFC 8252).
   // Этот же адрес нужно указать в кабинетах разработчиков:

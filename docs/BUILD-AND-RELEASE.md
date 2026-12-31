@@ -108,7 +108,7 @@ git push origin v1.0.0
 3. Прикрепите `release\MaximWorld-Browser-Setup-1.0.0.exe` и `release\MaximWorld-Browser-Portable-1.0.0.exe`.
 4. Опишите изменения и нажмите **Publish release**.
 
-Кнопка «Скачать .exe» на промо-сайте ведёт на `https://github.com/<логин>/<репозиторий>/releases/latest`, поэтому после публикации релиза она сразу заработает.
+Кнопка «Скачать .exe» на промо-сайте ведёт на `https://github.com/Max000Team/maximworld-browser/releases/latest`, поэтому после публикации релиза она сразу заработает.
 
 ## 7. Распространение
 
@@ -137,8 +137,8 @@ git push origin v1.0.0
 - [ ] `npm run dist` — оба `.exe` собраны
 - [ ] В `release/win-unpacked/MaximWorld Browser.exe`, установщике и Portable `.exe` есть манифест `requireAdministrator`
 - [ ] Иконка приложения и установщика отображается корректно
-- [ ] Ссылки на GitHub заменены в `config.js`, `site/script.js`, `site/index.html`
+- [ ] Ссылки на GitHub указывают на `https://github.com/Max000Team/maximworld-browser` (`config.js`, `site/script.js`, `site/index.html`)
 - [ ] Промо-сайт открыт локально (`node site/serve.cjs`) и проверен на телефоне/ПК
 - [ ] Создан релиз с двумя `.exe`
-- [ ] Включён GitHub Pages, сайт открывается по `https://<логин>.github.io/<репозиторий>/`
+- [ ] Включён GitHub Pages, сайт открывается по `https://max000team.github.io/maximworld-browser/`
 - [ ] В футере сайта и в «О программе» есть строка «Максим Андрущенко 2027 год. Все права защищены.»

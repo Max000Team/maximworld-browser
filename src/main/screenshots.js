@@ -22,7 +22,7 @@ async function runScreenshots({ createWindow, data }) {
   // Демонстрационные данные для скриншотов (во временном профиле).
   data.updateSettings({ onboarded: true, theme: 'newyear-dark', snowIntensity: 'medium', weatherCity: 'Москва' });
   for (const b of [
-    { title: 'GitHub — репозиторий MaximWorld Browser', url: 'https://github.com/maximworld/maximworld-browser' },
+    { title: 'GitHub — репозиторий MaximWorld Browser', url: 'https://github.com/Max000Team/maximworld-browser' },
     { title: 'Яндекс — быстрый поиск', url: 'https://ya.ru' },
     { title: 'MAX — мессенджер', url: 'https://max.ru' },
     { title: 'Википедия — свободная энциклопедия', url: 'https://ru.wikipedia.org' },

@@ -158,9 +158,9 @@ function renderAboutPage() {
 
 function initAboutPage() {
   const gh = $('#btn-about-github');
-  if (gh) gh.addEventListener('click', () => openExternal((S.appInfo && S.appInfo.github) || 'https://github.com/maximworld/maximworld-browser'));
+  if (gh) gh.addEventListener('click', () => openExternal((S.appInfo && S.appInfo.github) || 'https://github.com/Max000Team/maximworld-browser'));
   const site = $('#btn-about-site');
-  if (site) site.addEventListener('click', () => openExternal((S.appInfo && S.appInfo.website) || 'https://github.com/maximworld/maximworld-browser'));
+  if (site) site.addEventListener('click', () => openExternal((S.appInfo && S.appInfo.website) || 'https://github.com/Max000Team/maximworld-browser'));
 }
 
 /* ------------------------------- Инициализация списков ------------------------------- */

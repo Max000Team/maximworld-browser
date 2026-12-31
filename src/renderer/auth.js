@@ -308,7 +308,7 @@ function openAuthSetupHelp() {
   $('#auth-help-close').addEventListener('click', () => closeModal());
   $('#auth-help-readme').addEventListener('click', () => {
     closeModal();
-    openExternal(((S.appInfo && S.appInfo.github) || 'https://github.com/maximworld/maximworld-browser') + '#readme');
+    openExternal(((S.appInfo && S.appInfo.github) || 'https://github.com/Max000Team/maximworld-browser') + '#readme');
   });
 }
 

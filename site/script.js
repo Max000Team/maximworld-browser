@@ -4,7 +4,7 @@
 
   const CONFIG = {
     // Замените на свой GitHub-репозиторий перед публикацией (см. site/README.md).
-    repo: 'https://github.com/maximworld/maximworld-browser'
+    repo: 'https://github.com/Max000Team/maximworld-browser'
   };
 
   const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

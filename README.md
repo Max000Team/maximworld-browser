@@ -246,22 +246,19 @@ node site/serve.cjs        # http://127.0.0.1:4173
 
 Что реализовано: тёмный фон с canvas-снегом, неоновые акценты, параллакс героя, появление блоков при скролле (IntersectionObserver), анимированный логотип, бегущая строка, bento-сетка возможностей, раздел об «Алисе Max», галерея из 7 скриншотов с лайтбоксом и стрелками, интерактивный переключатель тёмной/светлой темы, блок загрузки, футер со ссылками на GitHub и копирайтом. Кастомный курсор — светящаяся точка, кольцо и снежинка; за курсором тянется шлейф из точек и снежинок (canvas), при клике — снежная вспышка. Курсор отключается на сенсорных устройствах и при `prefers-reduced-motion`.
 
-**Перед публикацией** замените адрес репозитория:
+Адрес репозитория уже прописан в проекте: `https://github.com/Max000Team/maximworld-browser` (`site/script.js` → `CONFIG.repo`, ссылки в `site/index.html`, `github` и `website` в `src/main/config.js`, этот README и `docs/BUILD-AND-RELEASE.md`). Если публикуете форк под другим аккаунтом, замените `Max000Team` на свой логин в этих файлах.
 
-1. `site/script.js` → `CONFIG.repo = 'https://github.com/<ваш-логин>/<репозиторий>'`;
-2. для пользователей без JS (и для красоты) замените `maximworld` в ссылках `site/index.html` на ваш логин;
-3. `src/main/config.js` → `github` и `website`;
-4. ссылки в этом README и в `docs/BUILD-AND-RELEASE.md`.
-
-Кнопка «Скачать .exe» на сайте ведёт на `<repo>/releases/latest`, «Все релизы» — на `<repo>/releases`. Загрузите собранные `.exe` в GitHub Release (вручную или через workflow `Windows build and release` по тегу `v1.0.0`).
+Кнопка «Скачать .exe» на сайте ведёт на `https://github.com/Max000Team/maximworld-browser/releases/latest`, «Все релизы» — на `https://github.com/Max000Team/maximworld-browser/releases`. Собранные `.exe` публикуются в GitHub Release вручную или автоматически через workflow `Windows build and release` по тегу `v1.0.0`.
 
 ### GitHub Pages
 
-В репозитории уже есть workflow `.github/workflows/pages.yml`: при пуше в `main` изменений в `site/**` он загружает папку `site/` как Pages-артефакт и деплоит её.
+Промо-сайт опубликован по адресу **https://max000team.github.io/maximworld-browser/**.
+
+В репозитории есть workflow `.github/workflows/pages.yml`: при пуше в `main` изменений в `site/**` он загружает папку `site/` как Pages-артефакт и деплоит её.
 
 1. Запушьте репозиторий на GitHub (ветка `main`).
 2. **Settings → Pages → Build and deployment → Source:** `GitHub Actions`.
-3. Дождитесь выполнения workflow **Deploy promo site to GitHub Pages** — адрес будет вида `https://<логин>.github.io/<репозиторий>/`.
+3. Дождитесь выполнения workflow **Deploy promo site to GitHub Pages**.
 4. Альтернатива без Actions: **Settings → Pages → Deploy from a branch → main / folder `/site`** (папка `.nojekyll` уже внутри).
 
 Локальная проверка сайта: `node site/serve.cjs`, затем откройте `http://127.0.0.1:4173`.
@@ -270,7 +267,9 @@ node site/serve.cjs        # http://127.0.0.1:4173
 
 ## Публикация на GitHub
 
-> В этой рабочей среде не было доступа к вашему GitHub-аккаунту и утилиты `gh`, поэтому репозиторий подготовлен локально, но не опубликован. Ниже — точные шаги.
+Проект опубликован в репозитории [Max000Team/maximworld-browser](https://github.com/Max000Team/maximworld-browser), ветка по умолчанию — `main`.
+
+Чтобы загрузить проект в новый репозиторий:
 
 ```powershell
 cd maximworld-browser
@@ -278,7 +277,7 @@ git init
 git add .
 git commit -m "MaximWorld Browser 1.0.0"
 git branch -M main
-git remote add origin https://github.com/<ваш-логин>/maximworld-browser.git
+git remote add origin https://github.com/Max000Team/maximworld-browser.git
 git push -u origin main
 ```
 
@@ -286,9 +285,9 @@ git push -u origin main
 
 Затем:
 
-1. Замените ссылки-заглушки `maximworld` (см. раздел выше).
+1. Ссылки на репозиторий уже прописаны; при публикации форка замените `Max000Team` на свой логин.
 2. Создайте тег и запустите сборку релиза: `git tag v1.0.0; git push origin v1.0.0` — workflow `Windows build and release` соберёт `.exe`, прогонит тесты и прикрепит файлы к Release (нужен `GITHUB_TOKEN`, который Actions предоставляет автоматически; для локальной сборки используйте `npm run dist`).
-3. Включите Pages (раздел выше).
+3. Включите Pages (раздел выше) — сайт откроется на https://max000team.github.io/maximworld-browser/.
 4. Проверьте, что в Release лежат `MaximWorld-Browser-Setup-1.0.0.exe` и `MaximWorld-Browser-Portable-1.0.0.exe`, а на сайте работают кнопки скачивания.
 
 ## Тесты

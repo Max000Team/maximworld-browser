@@ -139,7 +139,7 @@ function initSettingsPage() {
   });
 
   const gh = $('#btn-settings-github');
-  if (gh) gh.addEventListener('click', () => openExternal((S.appInfo && S.appInfo.github) || 'https://github.com/maximworld/maximworld-browser'));
+  if (gh) gh.addEventListener('click', () => openExternal((S.appInfo && S.appInfo.github) || 'https://github.com/Max000Team/maximworld-browser'));
 }
 
 /* ------------------------------- Общие обработчики данных ------------------------------- */
