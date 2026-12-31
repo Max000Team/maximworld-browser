@@ -154,6 +154,7 @@ function renderAboutPage() {
   set('#about-chrome', info.chrome);
   set('#about-node', info.node);
   set('#about-v8', info.v8);
+  if (typeof renderUpdatesUI === 'function') renderUpdatesUI();
 }
 
 function initAboutPage() {

@@ -242,7 +242,43 @@ async function runSmoke({ createWindow, windows, data }) {
   await wait(450);
   const aboutText = await js(`document.querySelector('#page-about').innerText`);
   check('«О программе» содержит копирайт автора', aboutText.includes('Максим Андрущенко 2027 год. Все права защищены.'));
-  check('«О программе» показывает версию и Electron', aboutText.includes('1.0.0') && /Electron\s+\d/.test(aboutText));
+  check('«О программе» показывает версию 4.3.0 и Electron', aboutText.includes('4.3.0') && /Electron\s+\d/.test(aboutText));
+
+  /* 12b. Обновления и журнал версий 1.1–4.3 */
+  await waitFor(`document.querySelectorAll('#changelog-list .changelog-item').length >= 13`, 4000);
+  const updatesUi = await json(`({ current: document.querySelector('#updates-current-version').textContent, versions: [...document.querySelectorAll('#changelog-list .changelog-item')].map(el => el.dataset.version), source: document.querySelector('#btn-open-update-source').title, status: document.querySelector('#updates-status').textContent })`);
+  check('Страница «О программе / Обновления» показывает журнал версий 1.1–4.3', updatesUi.versions.includes('4.3.0') && updatesUi.versions.includes('1.1.0') && updatesUi.current === '4.3.0', JSON.stringify({ current: updatesUi.current, count: updatesUi.versions.length, first: updatesUi.versions[0], last: updatesUi.versions[updatesUi.versions.length - 1] }));
+  check('Источник обновлений указан в интерфейсе', /winguardian-pro-ultimate-suite/.test(updatesUi.source), updatesUi.source);
+  await js(`document.querySelector('#btn-check-updates').click(); true`);
+  const checkDone = await waitFor(`!S.updates.checking && (S.updates.lastCheck || S.updates.error)`, 12000);
+  const checkState = await json(`({ lastCheck: S.updates.lastCheck, error: S.updates.error, latest: S.updates.latestVersion, current: S.updates.currentVersion, status: document.querySelector('#updates-status').textContent })`);
+  check('Проверка обновлений обрабатывает ответ источника', checkDone && (/^4\.3(\.0)?$/.test(checkState.latest) || Boolean(checkState.error)), JSON.stringify(checkState));
+
+  /* 12c. VPN: переключатель, локации, статусы и прогресс */
+  await js(`openInternalPage('vpn'); true`);
+  await waitFor(`activeTab().internal === 'vpn'`, 3000);
+  await wait(350);
+  s = await json(`({ locations: document.querySelectorAll('#vpn-locations .vpn-location').length, status: document.querySelector('#vpn-status-text').textContent, hasCursor: Boolean(document.querySelector('#mw-cursor') && document.querySelector('#mw-cursor-trail')), cursorVar: getComputedStyle(document.documentElement).getPropertyValue('--mw-cursor-sprite') })`);
+  check('Панель VPN содержит 7 локаций и статус Disconnected', s.locations === 7 && s.status === 'Disconnected', JSON.stringify(s));
+  check('Кастомный курсор-снежинка подключён в оболочке', s.hasCursor && /❄/.test(s.cursorVar), JSON.stringify({ hasCursor: s.hasCursor, cursorVar: s.cursorVar }));
+  await js(`document.querySelector('#vpn-toggle').click(); true`);
+  await waitFor(`S.vpn.status === 'connecting'`, 1500);
+  const vpnConnecting = await json(`({ status: S.vpn.status, label: document.querySelector('#vpn-status-text').textContent, progress: document.querySelector('#vpn-progress-bar').style.width })`);
+  check('VPN показывает статус Connecting и прогресс', vpnConnecting.status === 'connecting' && vpnConnecting.label === 'Connecting', JSON.stringify(vpnConnecting));
+  const vpnConnected = await waitFor(`S.vpn.status === 'connected'`, 5000);
+  s = await json(`({ status: S.vpn.status, label: document.querySelector('#vpn-status-text').textContent, percent: document.querySelector('#vpn-progress-percent').textContent, settings: S.settings.vpn })`);
+  s.stored = data.getSettings().vpn;
+  check('VPN переходит в Connected и сохраняет локацию', vpnConnected && s.label === 'Connected' && s.percent === '100%' && s.stored.enabled === true && s.stored.location === 'msk', JSON.stringify(s));
+  await js(`document.querySelector('[data-vpn-location="fra"]').click(); true`);
+  await waitFor(`S.settings.vpn.location === 'fra' && S.vpn.status === 'connected'`, 5000);
+  s = await json(`({ settings: S.settings.vpn, selected: document.querySelector('.vpn-location.selected')?.dataset.vpnLocation })`);
+  s.stored = data.getSettings().vpn;
+  check('Смена локации VPN сохраняется в настройках', s.stored.location === 'fra' && s.selected === 'fra' && s.stored.enabled === true, JSON.stringify(s));
+  await js(`document.querySelector('#vpn-toggle').click(); true`);
+  await waitFor(`S.vpn.status === 'disconnected' && S.settings.vpn.enabled === false`, 3000);
+  s = await json(`({ status: S.vpn.status, label: document.querySelector('#vpn-status-text').textContent, percent: document.querySelector('#vpn-progress-percent').textContent })`);
+  s.stored = data.getSettings().vpn;
+  check('VPN отключается и сохраняет выбранную локацию', s.status === 'disconnected' && s.label === 'Disconnected' && s.percent === '0%' && s.stored.enabled === false && s.stored.location === 'fra', JSON.stringify(s));
 
   /* 13. Инкогнито */
   const historyBeforeIncognito = data.getHistory().length;

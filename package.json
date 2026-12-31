@@ -1,7 +1,7 @@
 {
   "name": "maximworld-browser",
   "productName": "MaximWorld Browser",
-  "version": "1.0.0",
+  "version": "4.3.0",
   "description": "МаксимWorld Browser — новогодний браузер на Electron с AI-помощником «Алиса Max»",
   "main": "src/main/main.js",
   "author": "Максим Андрущенко",
@@ -11,13 +11,14 @@
     "start": "electron .",
     "dev": "electron . --dev",
     "icons": "node scripts/build-icons.cjs",
+    "cursor": "node scripts/build-cursor.cjs",
     "screenshots": "electron . --screenshots",
     "smoke": "electron . --smoke",
     "test:core": "electron scripts/test-core.cjs",
-    "pack": "electron-builder --win dir",
-    "dist": "electron-builder --win nsis portable",
-    "dist:nsis": "electron-builder --win nsis",
-    "dist:portable": "electron-builder --win portable"
+    "pack": "electron-builder --win dir --publish never",
+    "dist": "electron-builder --win nsis portable --publish never",
+    "dist:nsis": "electron-builder --win nsis --publish never",
+    "dist:portable": "electron-builder --win portable --publish never"
   },
   "devDependencies": {
     "electron": "45.8.3",
@@ -45,6 +46,10 @@
       {
         "from": "build/icon.ico",
         "to": "icon.ico"
+      },
+      {
+        "from": "changelog.json",
+        "to": "changelog.json"
       }
     ],
     "win": {

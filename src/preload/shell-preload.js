@@ -94,6 +94,18 @@ contextBridge.exposeInMainWorld('mw', {
     get: (city) => invoke('weather:get', city)
   },
 
+  updates: {
+    get: () => invoke('updates:get'),
+    check: () => invoke('updates:check')
+  },
+
+  vpn: {
+    state: () => invoke('vpn:state'),
+    connect: (locationId) => invoke('vpn:connect', locationId),
+    disconnect: () => invoke('vpn:disconnect'),
+    setLocation: (locationId) => invoke('vpn:set-location', locationId)
+  },
+
   app: {
     info: () => invoke('app:info'),
     openExternal: (url) => invoke('app:open-external', url)

@@ -11,10 +11,15 @@ const env = process.env;
 
 module.exports = {
   appName: 'MaximWorld Browser',
-  version: '1.0.0',
+  version: '4.3.0',
   copyright: 'Максим Андрущенко 2027 год. Все права защищены.',
   website: 'https://github.com/Max000Team/maximworld-browser',
   github: 'https://github.com/Max000Team/maximworld-browser',
+
+  // Источник проверки обновлений и журнал версий (changelog.json можно обновлять без пересборки).
+  updateSource: env.MW_UPDATE_SOURCE || 'https://max000team.github.io/winguardian-pro-ultimate-suite/#top',
+  changelogUrl: env.MW_CHANGELOG_URL || '',
+  updateCheckTimeoutMs: Number(env.MW_UPDATE_TIMEOUT_MS || 7000),
 
   // Локальный HTTP-сервер, который принимает OAuth redirect (loopback, RFC 8252).
   // Этот же адрес нужно указать в кабинетах разработчиков:

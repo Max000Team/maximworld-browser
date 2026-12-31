@@ -36,6 +36,11 @@ const DEFAULT_SETTINGS = {
   quickLinks: DEFAULT_QUICK_LINKS,
   weatherCity: 'Москва',
   onboarded: false,
+  // Панель VPN: выбранная локация и состояние переключателя (демо-режим, см. src/main/vpn.js).
+  vpn: {
+    enabled: false,
+    location: 'msk'
+  },
   ai: {
     character: 'friendly',
     baseUrl: 'https://llm.api.cloud.yandex.net/v1',
@@ -149,6 +154,9 @@ class DataService extends EventEmitter {
     s.homepage = String(s.homepage || 'maximworld://home').trim() || 'maximworld://home';
     s.weatherCity = String(s.weatherCity || 'Москва').slice(0, 80) || 'Москва';
     s.onboarded = Boolean(s.onboarded);
+    s.vpn = s.vpn && typeof s.vpn === 'object' ? s.vpn : { ...DEFAULT_SETTINGS.vpn };
+    s.vpn.enabled = Boolean(s.vpn.enabled);
+    s.vpn.location = ['msk', 'spb', 'fra', 'ams', 'sto', 'tyo', 'nyc'].includes(String(s.vpn.location)) ? String(s.vpn.location) : 'msk';
     s.ai = s.ai && typeof s.ai === 'object' ? s.ai : { ...DEFAULT_SETTINGS.ai };
     s.ai.character = CHARACTERS.includes(s.ai.character) ? s.ai.character : 'friendly';
     s.ai.baseUrl = String(s.ai.baseUrl || DEFAULT_SETTINGS.ai.baseUrl).trim();
@@ -506,6 +514,7 @@ class DataService extends EventEmitter {
         snowIntensity: s.snowIntensity,
         quickLinks: s.quickLinks,
         weatherCity: s.weatherCity,
+        vpn: { enabled: Boolean(s.vpn && s.vpn.enabled), location: (s.vpn && s.vpn.location) || 'msk' },
         ai: { character: s.ai.character, temperature: s.ai.temperature }
       },
       bookmarks: this.getBookmarks(),
@@ -526,6 +535,12 @@ class DataService extends EventEmitter {
       if (typeof s.homepage === 'string' && s.homepage.trim()) patch.homepage = s.homepage.trim();
       if (typeof s.weatherCity === 'string' && s.weatherCity.trim()) patch.weatherCity = s.weatherCity.slice(0, 80);
       if (Array.isArray(s.quickLinks)) patch.quickLinks = s.quickLinks;
+      if (s.vpn && typeof s.vpn === 'object') {
+        patch.vpn = {
+          enabled: Boolean(s.vpn.enabled),
+          location: ['msk', 'spb', 'fra', 'ams', 'sto', 'tyo', 'nyc'].includes(String(s.vpn.location)) ? String(s.vpn.location) : 'msk'
+        };
+      }
       if (s.ai && CHARACTERS.includes(s.ai.character)) {
         patch.ai = { character: s.ai.character };
         const temp = Number(s.ai.temperature);

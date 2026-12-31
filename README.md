@@ -16,6 +16,9 @@
 - [Авторизация и ключи API](#авторизация-и-ключи-api)
 - [AI-помощник «Алиса Max»](#ai-помощник-алиса-max)
 - [Синхронизация](#синхронизация)
+- [Кастомный курсор-снежинка](#кастомный-курсор-снежинка)
+- [Обновления и журнал версий 1.1–4.3](#обновления-и-журнал-версий-1143)
+- [VPN-панель (демо-режим)](#vpn-панель-демо-режим)
 - [Промо-сайт и GitHub Pages](#промо-сайт-и-github-pages)
 - [Публикация на GitHub](#публикация-на-github)
 - [Тесты](#тесты)
@@ -47,6 +50,9 @@
 - **Домашняя страница.** Поиск, редактируемые плитки быстрых ссылок, часы, дата, часовой пояс, счётчик дней до Нового года с прогресс-баром, «новогодняя мысль» дня.
 - **AI-помощник «Алиса Max».** Панель-чат с анимированным снеговиком: ответы на вопросы, поиск, перевод, пересказ открытой страницы, генерация текста. Три характера ответов, локальная история чата, работа без API-ключа в локальном режиме и подключение любого OpenAI-совместимого API.
 - **Сервисы.** Заметки с автосохранением, погода (Open-Meteo, без ключа), мини-игра «Снежный тир».
+- **Кастомный курсор-снежинка.** В интерфейсе браузера и на промо-сайте: светящаяся точка, снежинка, кольцо, шлейф и снежная вспышка при клике. Спрайт заменяется одной переменной; на внешних страницах main-процесс подставляет PNG-курсор `assets/cursor-snowflake.png`.
+- **Система обновлений.** Проверка источника `https://max000team.github.io/winguardian-pro-ultimate-suite/#top`, страница «О программе / Обновления» с журналом версий 1.1–4.3, отдельный `changelog.json`, всплывающее уведомление о новой версии.
+- **Панель VPN.** Вкладка/панель с переключателем, 7 локациями, статусами Connecting / Connected / Disconnected, прогресс-баром и сохранением локации. Логика — демо-заглушка с комментариями, куда подключить реальный SOCKS5/HTTP-прокси (`src/main/vpn.js`).
 - **Вход через реальные сервисы.** Google OAuth 2.0, Яндекс ID, Telegram Login Widget, MAX — через официальные API и локальный loopback-redirect.
 - **Синхронизация.** Закладки, история, настройки и заметки под учётной записью: Google Drive (`appDataFolder`), Яндекс Диск (`app:/maximworld-sync.json`), для Telegram/MAX — локально или через собственный relay.
 - **Windows 10/11, x64.** Установщик NSIS и Portable-версия, манифест `requireAdministrator`, иконка из фирменного логотипа во всех размерах.
@@ -71,9 +77,10 @@ npm run dev        # запуск с DevTools
 |---|---|
 | `npm start` | Запуск Electron-приложения |
 | `npm run icons` | Пересборка `build/icon.ico` и PNG-иконок из `assets/logo-source.jpg` |
+| `npm run cursor` | Пересборка PNG-спрайта курсора `assets/cursor-snowflake.png` |
 | `npm run screenshots` | Автосъёмка 7 скриншотов в `docs/screenshots/` и `site/assets/screenshots/` |
 | `npm run test:core` | Модульные тесты: PKCE, подпись Telegram, слияние синхронизации, локальный AI |
-| `npm run smoke` | Интеграционный тест реального приложения (38 проверок) |
+| `npm run smoke` | Интеграционный тест реального приложения (47 проверок) |
 | `npm run dist` | Сборка установщика NSIS и Portable `.exe` в `release/` |
 | `node site/serve.cjs` | Локальный просмотр промо-сайта на `http://127.0.0.1:4173` |
 
@@ -88,8 +95,8 @@ npm run dist
 
 `electron-builder` создаст в `release/`:
 
-- `MaximWorld-Browser-Setup-1.0.0.exe` — установщик NSIS (x64, установка для всех пользователей, ярлыки на рабочем столе и в меню «Пуск»);
-- `MaximWorld-Browser-Portable-1.0.0.exe` — портативная версия;
+- `MaximWorld-Browser-Setup-4.3.0.exe` — установщик NSIS (x64, установка для всех пользователей, ярлыки на рабочем столе и в меню «Пуск»);
+- `MaximWorld-Browser-Portable-4.3.0.exe` — портативная версия;
 - `win-unpacked/MaximWorld Browser.exe` — несобранное приложение (удобно для отладки).
 
 Настройки сборки находятся в `package.json` → `build`:
@@ -125,6 +132,13 @@ npm run dist
 1. Нажмите правой кнопкой по ярлыку **MaximWorld Browser** → **Свойства**.
 2. Вкладка **Совместимость** → отметьте **«Выполнять эту программу от имени администратора»**.
 3. **Применить** → **ОК**. Запустите браузер с ярлыка и подтвердите UAC.
+
+**Как отключить требование прав администратора (если нужно):**
+
+1. В `package.json` → `build.win` замените `"requestedExecutionLevel": "requireAdministrator"` на `"requestedExecutionLevel": "asInvoker"` (или удалите строку).
+2. В `build.portable` удалите `"requestExecutionLevel": "admin"` или замените на `"asInvoker"`.
+3. Пересоберите `.exe`: `npm run dist`.
+4. Проверьте манифест: `Select-String -Path 'release\MaximWorld-Browser-Setup-4.3.0.exe' -Pattern 'requireAdministrator'` не должен находить совпадений.
 
 В режиме разработки `npm start` запускает `electron.exe` без манифеста — чтобы проверить поведение администратора, запустите терминал «от имени администратора» или собранный `.exe`. Подпись кода в этом репозитории не настроена, поэтому неподписанный `.exe` может вызвать предупреждение SmartScreen «Неизвестный издатель» — для распространения рекомендуется собственный сертификат подписи кода (см. `docs/BUILD-AND-RELEASE.md`).
 
@@ -236,6 +250,46 @@ API-ключ:    sk-...
 
 Собственный relay (необязательно): `GET <MW_SYNC_RELAY_URL>` с `Authorization: Bearer <access_token>` должен вернуть JSON последнего снимка или `404`; `POST` с тем же токеном и JSON в теле — сохранить снимок. Для Telegram access token пустой, поэтому relay должен доверять отдельной сессии/подписи — это заготовка для вашего бэкенда.
 
+## Кастомный курсор-снежинка
+
+- В оболочке браузера и внутренних страницах работает `src/renderer/cursor.js` + `cursor.css`: светящаяся точка, кольцо, снежинка, шлейф на canvas и снежная вспышка при клике.
+- На внешних сайтах main-процесс подставляет курсор-снежинку через `insertCSS` из `assets/cursor-snowflake.png`.
+- **Заменить спрайт:** в `src/renderer/cursor.css` измените `--mw-cursor-sprite` (например, `"✻"`), в `src/renderer/cursor.js` — `MW_CURSOR_CONFIG.sprite`; для PNG-курсора замените `assets/cursor-snowflake.png` (например, 32×32 PNG) или пересоберите его командой `npm run cursor`.
+- На промо-сайте спрайт задаётся переменной `--cursor-sprite` в `site/cursor.css`.
+- На сенсорных устройствах и при `prefers-reduced-motion: reduce` эффект отключается.
+
+## Обновления и журнал версий 1.1–4.3
+
+- Источник проверки обновлений: `https://max000team.github.io/winguardian-pro-ultimate-suite/#top` (можно переопределить `MW_UPDATE_SOURCE`).
+- Страница **«О программе / Обновления»** показывает текущую версию `4.3.0`, последнюю доступную версию, кнопку «Проверить обновления» и весь журнал версий **1.1–4.3**.
+- Журнал хранится в отдельном файле **`changelog.json`** в корне проекта и копируется в `resources/changelog.json` при сборке. Его можно заменить без пересборки, положив новый файл в `%APPDATA%\maximworld-browser\changelog.json` (папка `userData`), либо обновить по сети через `MW_CHANGELOG_URL` (JSON).
+- При наличии новой версии появляется всплывающее уведомление и баннер с кнопкой «Что нового».
+- Пример структуры `changelog.json`:
+
+```json
+{
+  "app": "MaximWorld Browser",
+  "latest": "4.3.0",
+  "source": "https://max000team.github.io/winguardian-pro-ultimate-suite/#top",
+  "versions": [
+    {
+      "version": "4.3.0",
+      "date": "2027-01-01",
+      "title": "Новогодний финал и обновления",
+      "changes": ["Проверка обновлений", "Журнал версий 1.1–4.3"]
+    }
+  ]
+}
+```
+
+В репозитории файл уже заполнен версиями `1.1.0`, `1.2.0`, `1.3.0`, `2.0.0`, `2.1.0`, `2.2.0`, `3.0.0`, `3.1.0`, `3.2.0`, `4.0.0`, `4.1.0`, `4.2.0`, `4.3.0`.
+
+## VPN-панель (демо-режим)
+
+- Открывается из боковой панели (иконка щита), меню «VPN» или `maximworld://vpn`.
+- Есть переключатель «Включить/Выключить», 7 локаций (Москва, Санкт-Петербург, Франкфурт, Амстердам, Стокгольм, Токио, Нью-Йорк), статусы **Connecting / Connected / Disconnected**, прогресс-бар и сохранение выбранной локации в настройках (`settings.json` → `vpn.location`).
+- Сейчас это **визуальная заглушка**: реальный туннель не создаётся, ключи и сертификаты не встраиваются. Точка подключения — `src/main/vpn.js`: реализуйте `connect()` / `disconnect()` и примените `session.defaultSession.setProxy({ proxyRules: 'socks5://127.0.0.1:1080' })` (или HTTP-прокси) к нужной сессии. Все шаги описаны в комментариях в начале `src/main/vpn.js`.
+
 ## Промо-сайт и GitHub Pages
 
 Промо-сайт лежит в `site/` и не требует сборщика:
@@ -248,7 +302,7 @@ node site/serve.cjs        # http://127.0.0.1:4173
 
 Адрес репозитория уже прописан в проекте: `https://github.com/Max000Team/maximworld-browser` (`site/script.js` → `CONFIG.repo`, ссылки в `site/index.html`, `github` и `website` в `src/main/config.js`, этот README и `docs/BUILD-AND-RELEASE.md`). Если публикуете форк под другим аккаунтом, замените `Max000Team` на свой логин в этих файлах.
 
-Кнопка «Скачать .exe» на сайте ведёт на `https://github.com/Max000Team/maximworld-browser/releases/latest`, «Все релизы» — на `https://github.com/Max000Team/maximworld-browser/releases`. Собранные `.exe` публикуются в GitHub Release вручную или автоматически через workflow `Windows build and release` по тегу `v1.0.0`.
+Кнопка «Скачать .exe» на сайте ведёт на `https://github.com/Max000Team/maximworld-browser/releases/latest`, «Все релизы» — на `https://github.com/Max000Team/maximworld-browser/releases`. Собранные `.exe` публикуются в GitHub Release вручную или автоматически через workflow `Windows build and release` по тегу `v4.3.0`.
 
 ### GitHub Pages
 
@@ -275,7 +329,7 @@ node site/serve.cjs        # http://127.0.0.1:4173
 cd maximworld-browser
 git init
 git add .
-git commit -m "MaximWorld Browser 1.0.0"
+git commit -m "MaximWorld Browser 4.3.0"
 git branch -M main
 git remote add origin https://github.com/Max000Team/maximworld-browser.git
 git push -u origin main
@@ -286,9 +340,9 @@ git push -u origin main
 Затем:
 
 1. Ссылки на репозиторий уже прописаны; при публикации форка замените `Max000Team` на свой логин.
-2. Создайте тег и запустите сборку релиза: `git tag v1.0.0; git push origin v1.0.0` — workflow `Windows build and release` соберёт `.exe`, прогонит тесты и прикрепит файлы к Release (нужен `GITHUB_TOKEN`, который Actions предоставляет автоматически; для локальной сборки используйте `npm run dist`).
+2. Создайте тег и запустите сборку релиза: `git tag v4.3.0; git push origin v4.3.0` — workflow `Windows build and release` соберёт `.exe`, прогонит тесты и прикрепит файлы к Release (нужен `GITHUB_TOKEN`, который Actions предоставляет автоматически; для локальной сборки используйте `npm run dist`).
 3. Включите Pages (раздел выше) — сайт откроется на https://max000team.github.io/maximworld-browser/.
-4. Проверьте, что в Release лежат `MaximWorld-Browser-Setup-1.0.0.exe` и `MaximWorld-Browser-Portable-1.0.0.exe`, а на сайте работают кнопки скачивания.
+4. Проверьте, что в Release лежат `MaximWorld-Browser-Setup-4.3.0.exe` и `MaximWorld-Browser-Portable-4.3.0.exe`, а на сайте работают кнопки скачивания.
 
 ## Тесты
 

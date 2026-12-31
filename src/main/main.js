@@ -16,6 +16,8 @@ const config = require('./config');
 const { data, normalizeUrl } = require('./store');
 const ai = require('./ai');
 const oauth = require('./oauth');
+const updates = require('./updates');
+const vpn = require('./vpn');
 const { createSyncManager } = require('./sync');
 
 const isDev = process.argv.includes('--dev');
@@ -56,6 +58,7 @@ const INTERNAL_META = {
   bookmarks: { title: 'Закладки' },
   history: { title: 'История' },
   downloads: { title: 'Загрузки' },
+  vpn: { title: 'VPN' },
   about: { title: 'О программе' },
   auth: { title: 'Вход в аккаунт' }
 };
@@ -81,6 +84,26 @@ function iconPath() {
   return app.isPackaged
     ? path.join(process.resourcesPath, 'icon.ico')
     : path.join(__dirname, '..', '..', 'build', 'icon.ico');
+}
+
+let cursorCssCache = null;
+/** CSS-курсор-снежинка для внешних страниц (замените assets/cursor-snowflake.png на свой спрайт). */
+function customCursorCss() {
+  if (cursorCssCache !== null) return cursorCssCache;
+  try {
+    const file = path.join(app.getAppPath(), 'assets', 'cursor-snowflake.png');
+    const b64 = fs.readFileSync(file).toString('base64');
+    cursorCssCache = `html, body, html * { cursor: url("data:image/png;base64,${b64}") 4 4, auto !important; }`;
+  } catch {
+    cursorCssCache = '';
+  }
+  return cursorCssCache;
+}
+
+function applyCustomCursorToView(wc) {
+  if (!wc || wc.isDestroyed()) return;
+  const css = customCursorCss();
+  if (css) wc.insertCSS(css).catch(() => {});
 }
 
 function preloadPath() {
@@ -424,6 +447,8 @@ function hookView(state, tab) {
     tab.isLoading = false;
     tab.finishedAt = Date.now();
     updateNav();
+    // Курсор-снежинка и на внешних страницах (для внутренних страниц работает renderer/cursor.js).
+    applyCustomCursorToView(wc);
     broadcastState(state);
   });
 
@@ -1166,12 +1191,21 @@ function registerIpc() {
 
   ipcMain.handle('weather:get', (_e, city) => fetchWeather(city));
 
+  ipcMain.handle('updates:get', () => updates.defaultState(app, config));
+  ipcMain.handle('updates:check', async () => ({ ok: true, ...(await updates.checkForUpdates(app, config, data)) }));
+
+  ipcMain.handle('vpn:state', () => ({ ok: true, ...vpn.getState(data) }));
+  ipcMain.handle('vpn:connect', (_e, locationId) => vpn.connect(data, locationId));
+  ipcMain.handle('vpn:disconnect', () => vpn.disconnect(data));
+  ipcMain.handle('vpn:set-location', (_e, locationId) => vpn.setLocation(data, locationId));
+
   ipcMain.handle('app:info', () => ({
     name: config.appName,
     version: app.getVersion(),
     copyright: config.copyright,
     github: config.github,
     website: config.website,
+    updateSource: config.updateSource,
     electron: process.versions.electron,
     chrome: process.versions.chrome,
     node: process.versions.node,

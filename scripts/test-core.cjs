@@ -75,7 +75,7 @@ app.whenReady().then(() => {
     const calc = await ai.localReply('Сколько будет 2+2*2?', { character: 'friendly' });
     check('AI: калькулятор считает 2+2*2 = 6', /=\s*\*\*6\*\*/.test(calc.reply), calc.reply);
     const greeting = await ai.localReply('Привет!', { character: 'friendly' });
-    check('AI: приветствие на русском распознаётся', /Алиса Max|Привет|Здравствуй/i.test(greeting.reply));
+    check('AI: приветствие на русском распознаётся', /Алиса Max|Привет|Здравствуй/i.test(greeting.reply), greeting.reply);
     const news = await ai.localReply('Сколько дней до Нового года?', { character: 'concise' });
     check('AI: вопрос о днях до Нового года распознаётся', /осталось \*\*\d+/.test(news.reply), news.reply);
     const congrats = await ai.localReply('Придумай новогодний тост', { character: 'friendly' });

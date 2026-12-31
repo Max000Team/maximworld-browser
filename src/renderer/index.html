@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="ai.css">
   <link rel="stylesheet" href="overlays.css">
+  <link rel="stylesheet" href="cursor.css">
+  <link rel="stylesheet" href="features.css">
 </head>
 <body class="theme-newyear-dark">
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -99,6 +101,7 @@
           <button class="rail-btn" data-internal="bookmarks" data-tip="Закладки" aria-label="Закладки"><svg class="icon"><use href="#i-bookmark"></use></svg></button>
           <button class="rail-btn" data-internal="history" data-tip="История" aria-label="История"><svg class="icon"><use href="#i-history"></use></svg></button>
           <button class="rail-btn" data-internal="downloads" data-tip="Загрузки" aria-label="Загрузки"><svg class="icon"><use href="#i-download"></use></svg></button>
+          <button class="rail-btn" data-internal="vpn" data-tip="VPN" aria-label="VPN"><svg class="icon"><use href="#i-shield"></use></svg></button>
         </nav>
         <div class="rail-bottom">
           <button class="rail-btn" data-internal="settings" data-tip="Настройки" aria-label="Настройки"><svg class="icon"><use href="#i-settings"></use></svg></button>
@@ -374,6 +377,40 @@
               </div>
             </section>
 
+            <!-- VPN -->
+            <section class="internal-page page-doc page-vpn" data-page="vpn" id="page-vpn">
+              <div class="doc-inner">
+                <header class="doc-head vpn-head">
+                  <div>
+                    <span class="eyebrow">Защита соединения</span>
+                    <h1>VPN</h1>
+                    <p>Демо-панель: выберите локацию и управляйте подключением. Реальный протокол подключается в <code>src/main/vpn.js</code> (SOCKS5/HTTP).</p>
+                  </div>
+                  <span class="vpn-status-badge disconnected" id="vpn-status-badge"><span class="vpn-status-dot"></span><span id="vpn-status-text">Disconnected</span></span>
+                </header>
+                <div class="vpn-grid">
+                  <section class="vpn-card vpn-control-card">
+                    <div class="vpn-toggle-row">
+                      <div><h2>Подключение</h2><p class="form-hint" id="vpn-current-location">Локация: Москва</p></div>
+                      <button class="switch" id="vpn-toggle" type="button" role="switch" aria-checked="false" aria-label="Включить VPN"><span class="switch-thumb"></span></button>
+                    </div>
+                    <div class="vpn-progress" role="progressbar" aria-label="Прогресс подключения VPN" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="vpn-progress-bar" id="vpn-progress-bar" style="width:0%"></div></div>
+                    <div class="vpn-progress-meta"><span id="vpn-progress-label">Ожидание подключения</span><span id="vpn-progress-percent">0%</span></div>
+                    <div class="vpn-status-line"><span class="vpn-pulse" aria-hidden="true"></span><span id="vpn-status-detail">VPN выключен. Выберите локацию и включите переключатель.</span></div>
+                  </section>
+                  <section class="vpn-card">
+                    <h2>Локации</h2>
+                    <p class="form-hint">Выбранная локация сохраняется в настройках браузера.</p>
+                    <div class="vpn-locations" id="vpn-locations" role="radiogroup" aria-label="Локация VPN"></div>
+                  </section>
+                </div>
+                <section class="vpn-card vpn-note-card">
+                  <h3>Как подключить реальный протокол</h3>
+                  <p>Сейчас это визуальная заглушка: статусы Connecting / Connected / Disconnected, прогресс-бар и сохранение локации работают без реального туннеля. Реализуйте <code>connect()</code> и <code>disconnect()</code> в <code>src/main/vpn.js</code> и примените <code>session.setProxy({ proxyRules: 'socks5://…' })</code> или HTTP-прокси к нужной сессии. Ключи и сертификаты в проект не встроены.</p>
+                </section>
+              </div>
+            </section>
+
             <!-- АККАУНТ (внутренняя страница) -->
             <section class="internal-page page-doc" data-page="auth" id="page-auth">
               <div class="doc-inner" id="auth-page-body"></div>
@@ -407,6 +444,14 @@
                     <li>Сборка Windows-установщика: electron-builder (NSIS + Portable)</li>
                   </ul>
                   <div class="inline-buttons"><button class="btn-primary" type="button" id="btn-about-github">GitHub проекта</button><button class="btn-ghost" type="button" id="btn-about-site">Промо-сайт</button></div>
+                  </div>
+                  <div class="about-card about-updates-card" id="about-updates">
+                    <div class="updates-head">
+                      <div><h3>Обновления и журнал версий</h3><p class="about-version">Текущая версия <b id="updates-current-version">—</b> · Последняя доступная <b id="updates-latest-version">—</b></p></div>
+                      <div class="inline-buttons"><button class="btn-primary" type="button" id="btn-check-updates">Проверить обновления</button><button class="btn-ghost" type="button" id="btn-open-update-source">Источник</button></div>
+                    </div>
+                    <p class="updates-status" id="updates-status">Проверка ещё не выполнялась.</p>
+                    <div class="changelog-list" id="changelog-list" aria-label="Журнал версий 1.1–4.3"></div>
                   </div>
                 </div>
                 <div class="about-copy">
@@ -501,8 +546,10 @@
       <div class="pop-sep"></div>
       <button class="pop-item" data-menu="services"><svg class="icon"><use href="#i-services"></use></svg><span>Сервисы</span></button>
       <button class="pop-item" data-menu="ai"><svg class="icon"><use href="#i-sparkle"></use></svg><span>Алиса Max</span><kbd>Ctrl+Shift+A</kbd></button>
+      <button class="pop-item" data-menu="internal" data-value="vpn"><svg class="icon"><use href="#i-shield"></use></svg><span>VPN</span></button>
       <button class="pop-item" data-menu="internal" data-value="settings"><svg class="icon"><use href="#i-settings"></use></svg><span>Настройки</span><kbd>Ctrl+,</kbd></button>
       <button class="pop-item" data-menu="internal" data-value="about"><svg class="icon"><use href="#i-about"></use></svg><span>О программе</span></button>
+      <button class="pop-item" data-menu="check-updates"><svg class="icon"><use href="#i-download"></use></svg><span>Проверить обновления</span></button>
       <div class="pop-sep"></div>
       <button class="pop-item" data-menu="github"><svg class="icon"><use href="#i-globe"></use></svg><span>GitHub проекта</span></button>
     </div>
@@ -571,12 +618,30 @@
         <button class="btn-ghost" id="auth-waiting-hide" type="button">Продолжить без ожидания</button>
       </div>
     </div>
+
+    <!-- Всплывающее уведомление о новой версии -->
+    <div class="update-banner" id="update-banner" role="status" aria-live="polite" hidden>
+      <span class="update-banner-snow" aria-hidden="true">❄</span>
+      <div class="update-banner-text"><b id="update-banner-title">Доступно обновление</b><span id="update-banner-text">Откройте «О программе / Обновления», чтобы посмотреть изменения.</span></div>
+      <button class="btn-primary btn-small" type="button" id="update-banner-open">Что нового</button>
+      <button class="icon-btn" type="button" id="update-banner-close" aria-label="Закрыть уведомление" title="Закрыть"><svg class="icon"><use href="#i-close"></use></svg></button>
+    </div>
+  </div>
+
+  <!-- Кастомный курсор-снежинка (спрайт заменяется в cursor.css / cursor.js) -->
+  <canvas id="mw-cursor-trail" aria-hidden="true"></canvas>
+  <div id="mw-cursor" aria-hidden="true">
+    <span class="mw-cursor-ring"></span>
+    <span class="mw-cursor-core"></span>
+    <span class="mw-cursor-flake"></span>
   </div>
 
   <script src="snow.js"></script>
+  <script src="cursor.js"></script>
   <script src="core.js"></script>
   <script src="ui.js"></script>
   <script src="pages.js"></script>
+  <script src="features.js"></script>
   <script src="lists.js"></script>
   <script src="ai.js"></script>
   <script src="auth.js"></script>

@@ -48,8 +48,8 @@ npm run dist
 
 | Файл | Назначение |
 |---|---|
-| `MaximWorld-Browser-Setup-1.0.0.exe` | Установщик NSIS: `perMachine`, выбор папки, ярлыки, деинсталлятор |
-| `MaximWorld-Browser-Portable-1.0.0.exe` | Портативный запуск без установки |
+| `MaximWorld-Browser-Setup-4.3.0.exe` | Установщик NSIS: `perMachine`, выбор папки, ярлыки, деинсталлятор |
+| `MaximWorld-Browser-Portable-4.3.0.exe` | Портативный запуск без установки |
 | `win-unpacked/MaximWorld Browser.exe` | Приложение для отладки и проверки манифеста |
 
 > В `portable`-сборке дополнительно задано `"requestExecutionLevel": "admin"`, поэтому манифест `requireAdministrator` есть и у портативного `.exe`, и у установщика, и у самого приложения.
@@ -85,7 +85,7 @@ $text.Contains('requireAdministrator')
 После настройки уберите `CSC_IDENTITY_AUTO_DISCOVERY=false` и пересоберите. Проверьте подпись:
 
 ```powershell
-Get-AuthenticodeSignature 'release\MaximWorld-Browser-Setup-1.0.0.exe' | Format-List Status,SignerCertificate
+Get-AuthenticodeSignature 'release\MaximWorld-Browser-Setup-4.3.0.exe' | Format-List Status,SignerCertificate
 ```
 
 ## 6. Публикация релиза на GitHub
@@ -95,8 +95,8 @@ Get-AuthenticodeSignature 'release\MaximWorld-Browser-Setup-1.0.0.exe' | Format-
 Workflow `.github/workflows/windows-build.yml` запускается по тегу `v*` или вручную (`workflow_dispatch`):
 
 ```powershell
-git tag v1.0.0
-git push origin v1.0.0
+git tag v4.3.0
+git push origin v4.3.0
 ```
 
 Он выполнит `npm ci`, `test:core`, `smoke`, `dist` и прикрепит `.exe` к GitHub Release. Для ручного запуска: **Actions → Windows build and release → Run workflow**.
@@ -104,8 +104,8 @@ git push origin v1.0.0
 ### Вариант Б — вручную
 
 1. Откройте **Releases → Draft a new release**.
-2. Тег: `v1.0.0`, заголовок: `MaximWorld Browser 1.0.0`.
-3. Прикрепите `release\MaximWorld-Browser-Setup-1.0.0.exe` и `release\MaximWorld-Browser-Portable-1.0.0.exe`.
+2. Тег: `v4.3.0`, заголовок: `MaximWorld Browser 4.3.0`.
+3. Прикрепите `release\MaximWorld-Browser-Setup-4.3.0.exe` и `release\MaximWorld-Browser-Portable-4.3.0.exe`.
 4. Опишите изменения и нажмите **Publish release**.
 
 Кнопка «Скачать .exe» на промо-сайте ведёт на `https://github.com/Max000Team/maximworld-browser/releases/latest`, поэтому после публикации релиза она сразу заработает.

@@ -11,8 +11,9 @@ function activateInternalPage(key, tab, changed) {
     else if (key === 'bookmarks') renderBookmarksPage();
     else if (key === 'history') renderHistoryPage();
     else if (key === 'downloads') renderDownloadsPage();
+    else if (key === 'vpn') { if (typeof renderVpn === 'function') renderVpn(); }
     else if (key === 'auth') renderAuthInternalPage();
-    else if (key === 'about') renderAboutPage();
+    else if (key === 'about') { renderAboutPage(); if (typeof renderUpdatesUI === 'function') renderUpdatesUI(); }
     root.scrollTop = 0;
   }
 }
@@ -88,7 +89,7 @@ function initSettingsPage() {
     if (!value) { showToast('Укажите адрес домашней страницы', 'error'); input.focus(); return; }
     if (/^maximworld:\/\//i.test(value)) {
       const key = value.slice('maximworld://'.length).split(/[/?#]/)[0].toLowerCase() || 'home';
-      if (!INTERNAL_TITLES[key]) { showToast('Неизвестная внутренняя страница. Доступны: home, settings, bookmarks, history, downloads, about.', 'error'); return; }
+      if (!INTERNAL_TITLES[key]) { showToast('Неизвестная внутренняя страница. Доступны: home, settings, bookmarks, history, downloads, vpn, about.', 'error'); return; }
       value = `maximworld://${key}`;
     } else {
       const normalized = normalizeUrlClient(value);
@@ -149,6 +150,7 @@ function initPages() {
   initHomeEvents();
   initMenu();
   initServices();
+  if (typeof initFeatures === 'function') initFeatures();
   if (typeof initLists === 'function') initLists();
 
   const root = $('#internal-root');

@@ -26,6 +26,8 @@ const S = {
   currentInternal: { tabId: null, key: null },
   pendingTabs: new Set(),
   homeEditing: false,
+  vpn: { enabled: false, location: 'msk', status: 'disconnected', progress: 0, locations: [] },
+  updates: { currentVersion: '', latestVersion: '', updateAvailable: false, changelog: { versions: [] }, lastCheck: null, checking: false, error: null },
   renderedTabs: new Set(),
   aiPending: false,
   authPendingProvider: null,
@@ -36,11 +38,11 @@ const S = {
 
 const INTERNAL_TITLES = {
   home: 'Новая вкладка', settings: 'Настройки', bookmarks: 'Закладки', history: 'История',
-  downloads: 'Загрузки', about: 'О программе', auth: 'Вход в аккаунт'
+  downloads: 'Загрузки', vpn: 'VPN', about: 'О программе', auth: 'Вход в аккаунт'
 };
 const INTERNAL_ICONS = {
   home: 'i-home', settings: 'i-settings', bookmarks: 'i-bookmark', history: 'i-history',
-  downloads: 'i-download', about: 'i-about', auth: 'i-user'
+  downloads: 'i-download', vpn: 'i-shield', about: 'i-about', auth: 'i-user'
 };
 const SEARCH_LABELS = { maximworld: 'MaximWorld Search', yandex: 'Яндекс', google: 'Google' };
 
@@ -676,7 +678,7 @@ function handleDataEvent(message) {
 
 async function initApp() {
   try {
-    const [settings, tabsState, bookmarks, history, downloads, notes, auth, appInfo, aiHistory] = await Promise.all([
+    const [settings, tabsState, bookmarks, history, downloads, notes, auth, appInfo, aiHistory, updatesState, vpnState] = await Promise.all([
       window.mw.settings.get(),
       window.mw.tabs.getState(),
       window.mw.bookmarks.list(),
@@ -685,9 +687,13 @@ async function initApp() {
       window.mw.notes.get(),
       window.mw.auth.status(),
       window.mw.app.info(),
-      window.mw.ai.history()
+      window.mw.ai.history(),
+      window.mw.updates.get().catch(() => null),
+      window.mw.vpn.state().catch(() => null)
     ]);
     S.settings = settings;
+    S.updates = updatesState || S.updates;
+    S.vpn = vpnState || S.vpn;
     S.bookmarks = bookmarks || [];
     S.history = history || [];
     S.downloads = downloads || [];
