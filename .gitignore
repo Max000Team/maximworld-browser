@@ -1,0 +1,34 @@
+# Зависимости и сборка
+node_modules/
+release/
+dist/
+*.log
+npm-debug.log*
+install.log
+smoke-run.log
+screenshots-run.log
+test-core.log
+
+# Локальные данные и секреты
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+secrets.json
+auth.json
+settings.json
+bookmarks.json
+history.json
+downloads.json
+ai-history.json
+notes.json
+
+# Временные файлы ОС и редакторов
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.tmp
+*.bak
